@@ -67,7 +67,9 @@ db.movers = function(layout, force)
 	E.db.movers.ElvUF_PetCastbarMover = 'BOTTOM,ElvUF_Pet,BOTTOM,0,-21'
 	E.db.movers.ElvUF_TargetCastbarMover = 'BOTTOM,ElvUF_Target,BOTTOM,0,-21'
 	E.db.movers.ElvUF_FocusCastbarMover = 'BOTTOM,ElvUF_Focus,BOTTOM,0,-21'
+	E.db.movers.MinimapMover = 'TOPRIGHT,UIParent,TOPRIGHT,-4,-4'
 	E.db.movers.MinimapButtonGrabberMover = 'TOPRIGHT,Minimap,BOTTOMRIGHT,0,0'
+	E.db.movers.ErrorFrameMover = 'TOP,ElvUIParent,TOP,0,-120'
 
 	if Private.GetProfileResolution() == 'QUAD_HD' then
 		E.db.movers.AlertFrameMover = 'TOP,ElvUIParent,TOP,293,-469'
@@ -462,6 +464,7 @@ end
 db.chat = function()
 	E.db.chat.editBoxPosition = 'ABOVE_CHAT_INSIDE'
 	E.db.chat.font = Private.GetProfileFont()
+	E.db.chat.fade = false
 	E.db.chat.panelBackdrop = 'LEFT'
 	E.db.chat.panelBackdropNameLeft = ''
 	E.db.chat.panelColor.a = 0.55000001192093
