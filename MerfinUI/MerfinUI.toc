@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: |cff4beb2cMerfinUI|r Wrath of the Lichking
 ## Author: Merfin
-## Version: 7.78.19
+## Version: 7.78.20
 ## X-Website: discord.gg/merfin
 ## X-Flavor: Wrath
 ## Notes: Contains User Interface layouts from Merfin
@@ -36,3 +36,4 @@ Profiles\AddOns\RaidFrames.lua
 Profiles\AddOns\DBM.lua
 Profiles\AddOns\Details.lua
 Profiles\AddOns\xCT.lua
+Profiles\AddOns\WindTools.lua

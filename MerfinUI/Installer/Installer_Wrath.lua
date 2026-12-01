@@ -247,6 +247,19 @@ Private.InstallerData = {
 		end,
 
 		[11] = function()
+			PluginInstallFrame.SubTitle:SetText('ElvUI WindTools')
+			PluginInstallFrame.Desc1:SetText(
+				L['Click on the button to apply the MerfinUI font and texture to all WindTools modules. Sizes, outlines and colors are left untouched.']
+			)
+			PluginInstallFrame.Desc3:SetText(L['Importance: |cff4beb2cOptional|r'])
+			PluginInstallFrame.Option1:Show()
+			PluginInstallFrame.Option1:SetScript('OnClick', function()
+				Private.ImportWindTools()
+			end)
+			PluginInstallFrame.Option1:SetText(L['WindTools'])
+		end,
+
+		[12] = function()
 			PluginInstallFrame.SubTitle:SetText(L['Installation Complete'])
 			PluginInstallFrame.Desc1:SetText(L['You have completed the installation process.'])
 			PluginInstallFrame.Desc2:SetText(
@@ -269,7 +282,8 @@ Private.InstallerData = {
 		[8] = L['Combat Text'],
 		[9] = L['Deadly Boss Mods'],
 		[10] = L['Color Theme'],
-		[11] = L['Installation Complete'],
+		[11] = 'WindTools',
+		[12] = L['Installation Complete'],
 	},
 
 	StepTitlesColor = { 1, 1, 1 },
@@ -286,6 +300,7 @@ Private.QuickInstall = function(layout, theme)
 	Private.Set_CVars()
 	Private.SetupChat()
 	Private.ImportElvUI(frameLayout)
+	Private.ImportWindTools()
 	Private.Import_xCT(roleLayout)
 	Private.ImportDBM(roleLayout)
 

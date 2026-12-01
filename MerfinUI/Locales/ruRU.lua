@@ -129,3 +129,6 @@ L['Choose the design of the nameplates above the heads of units.'] = 'Выбер
 L["Couldn't find next plugins: |cff00c3ff%s|r"] = 'Не удалось найти следующие плагины: |cff00c3ff%s|r'
 L['%s. Please, download and enable them in-game. After that re-install the layout again to get all the features!'] = '%s. Пожалуйста, скачайте и активируйте модификации в игре. После этого повторно импортируйте профиль, чтобы стали доступны все функции!'
 L['|cffff0000MerfinUI Installation:|r'] = '|cffff0000Установка MerfinUI:|r'
+L['WindTools'] = 'WindTools'
+L['Click on the button to apply the MerfinUI font and texture to all WindTools modules. Sizes, outlines and colors are left untouched.'] = 'Нажмите кнопку, чтобы применить шрифт и текстуру MerfinUI ко всем модулям WindTools. Размеры, обводка и цвета остаются без изменений.'
+L['Apply the MerfinUI font and texture to all WindTools modules. Sizes, outlines and colors are left untouched.'] = 'Применить шрифт и текстуру MerfinUI ко всем модулям WindTools. Размеры, обводка и цвета остаются без изменений.'

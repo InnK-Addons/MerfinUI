@@ -429,6 +429,19 @@ function Private.OptionsTable()
 		Private.ImportDetails('DARK')
 	end)
 
+	profileImports.windTools = ACH:Group(L['WindTools'], nil, 9)
+	profileImports.windTools.inline = true
+	profileImports.windTools.args.desc = ACH:Description(
+		L['Click on the button to apply the MerfinUI font and texture to all WindTools modules. Sizes, outlines and colors are left untouched.'],
+		1,
+		'medium'
+	)
+	profileImports.windTools.args.spacer1 = ACH:Spacer(2, 'full')
+	profileImports.windTools.args.applyFonts = ACH:Execute(L['WindTools'], nil, 3, function()
+		Private.ImportWindTools()
+		E:StaticPopup_Show('MUI_RELOAD')
+	end)
+
 	profileImports.bossMods = ACH:Group(L['Boss Mods'], nil, 10)
 	profileImports.bossMods.inline = true
 	profileImports.bossMods.args.desc = ACH:Description(
