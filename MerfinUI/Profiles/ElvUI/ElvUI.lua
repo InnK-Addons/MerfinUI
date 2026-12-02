@@ -1,7 +1,7 @@
-local addonName, Private = ...
-local E, L, V, P, G = unpack(ElvUI)
+local _, Private = ...
+local E = unpack(ElvUI)
 
-local profileName = string.format('%s - %s', UnitName('player'), GetRealmName('player'))
+local indicatorBaseSize = 8
 local db = {}
 
 local function CopyDBValue(value)
@@ -31,34 +31,28 @@ end
 -- up only these keys avoids deep-copying the whole (huge) actionbar database.
 local actionBarSections = {
 	'bar1', 'bar2', 'bar3', 'bar4', 'bar5', 'bar6', 'bar7', 'bar8', 'bar9', 'bar10',
-	'barPet', 'microbar', 'stanceBar', 'totemBar', 'extraActionButton',
+	'barPet', 'microbar', 'stanceBar', 'totemBar',
 	'vehicleExitButton', 'cooldown', 'noRangeColor',
 	'keyDown', 'desaturateOnCooldown', 'flashAnimation', 'font', 'fontOutline',
 	'macroTextPosition', 'fontSize',
 }
 
-local function CopyDBActionBarSections(source)
-	if not source then
-		return {}
-	end
+local actionBarMovers = {
+	'ElvAB_1', 'ElvAB_2', 'ElvAB_3', 'ElvAB_4', 'ElvAB_5', 'ElvAB_6', 'ElvAB_7', 'ElvAB_8', 'ElvAB_9', 'ElvAB_10',
+	'PetAB', 'ShiftAB', 'TotemBarMover', 'MicrobarMover',
+}
 
+local function CopyDBKeys(source, keys)
 	local copy = {}
 
-	for _, key in ipairs(actionBarSections) do
-		local value = source[key]
-		if value ~= nil then
-			copy[key] = CopyDBValue(value)
-		end
+	for _, key in ipairs(keys) do
+		copy[key] = CopyDBValue(source[key])
 	end
 
 	return copy
 end
 
-db.movers = function(layout, force)
-	if Private.GetBlacklist('movers') and not force then
-		return
-	end
-
+db.movers = function(layout)
 	E.db.movers = E.db.movers or {}
 	E.db.movers.DTPanelCustomPanel_LeftMover = 'BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,4,4'
 	E.db.movers.DTPanelCustomPanel_RightMover = 'BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-4,4'
@@ -75,7 +69,6 @@ db.movers = function(layout, force)
 		E.db.movers.AlertFrameMover = 'TOP,ElvUIParent,TOP,293,-469'
 		E.db.movers.BNETMover = 'TOPLEFT,UIParent,TOPLEFT,662,-4'
 		E.db.movers.BagsMover = 'BOTTOMRIGHT,UIParent,BOTTOMRIGHT,-763,4'
-		E.db.movers.BossButton = 'TOP,UIParent,TOP,-241,-694'
 		E.db.movers.ClassBarMover = 'BOTTOMLEFT,UIParent,BOTTOMLEFT,4,491'
 		E.db.movers.ElvUIBagMover = 'BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-4,29'
 		E.db.movers.ElvUIBankMover = 'BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,4,313'
@@ -84,9 +77,7 @@ db.movers = function(layout, force)
 		E.db.movers.HonorBarMover = 'TOPLEFT,ElvUIParent,TOPLEFT,528,-338'
 		E.db.movers.LeftChatMover = 'BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,4,29'
 		E.db.movers.LootFrameMover = 'TOP,UIParent,TOP,0,-218'
-		E.db.movers.ObjectiveFrameMover = 'TOPRIGHT,ElvUIParent,TOPRIGHT,-100,-360'
 		E.db.movers.RightChatMover = 'BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-4,29'
-		E.db.movers.TotemBarMover = 'BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,4,499'
 		E.db.movers.TotemTrackerMover = 'BOTTOMLEFT,UIParent,BOTTOMLEFT,662,4'
 		E.db.movers.TimeManagerFrameMover = 'TOPRIGHT,ElvUIParent,TOPRIGHT,-4,-592'
 		E.db.movers.PetExperienceBarMover = 'TOP,ElvUIParent,TOP,0,-30'
@@ -137,7 +128,6 @@ db.movers = function(layout, force)
 			E.db.movers.ElvUF_TargetTargetMover = 'BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-565,355'
 
 			-- Group Elements
-			E.db.movers.ElvUF_PartyMover = 'BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,699,540'
 			E.db.movers.ElvUF_RaidMover = 'TOPLEFT,ElvUIParent,BOTTOMLEFT,957,406'
 			E.db.movers.ElvUF_Raid40Mover = 'TOPLEFT,ElvUIParent,BOTTOMLEFT,957,406'
 			E.db.movers.ElvUF_RaidpetMover = 'TOPLEFT,ElvUIParent,BOTTOMLEFT,1602,324'
@@ -162,7 +152,6 @@ db.movers = function(layout, force)
 		E.db.movers.AlertFrameMover = 'TOP,ElvUIParent,TOP,288,-322'
 		E.db.movers.BNETMover = 'TOPLEFT,UIParent,TOPLEFT,496,-4'
 		E.db.movers.BagsMover = 'BOTTOMRIGHT,UIParent,BOTTOMRIGHT,-763,4'
-		E.db.movers.BossButton = 'BOTTOM,ElvUIParent,BOTTOM,-200,514'
 		E.db.movers.ClassBarMover = 'BOTTOMLEFT,UIParent,BOTTOMLEFT,4,491'
 		E.db.movers.ElvUIBagMover = 'BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-4,29'
 		E.db.movers.ElvUIBankMover = 'BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,4,280'
@@ -171,9 +160,7 @@ db.movers = function(layout, force)
 		E.db.movers.HonorBarMover = 'TOPLEFT,ElvUIParent,TOPLEFT,528,-338'
 		E.db.movers.LeftChatMover = 'BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,4,29'
 		E.db.movers.LootFrameMover = 'TOP,UIParent,TOP,0,-218'
-		E.db.movers.ObjectiveFrameMover = 'TOPRIGHT,ElvUIParent,TOPRIGHT,-90,-280'
 		E.db.movers.RightChatMover = 'BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-4,29'
-		E.db.movers.TotemBarMover = 'BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,4,499'
 		E.db.movers.TotemTrackerMover = 'BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,404,4'
 		E.db.movers.TimeManagerFrameMover = 'TOPRIGHT,ElvUIParent,TOPRIGHT,-4,-412'
 		E.db.movers.VehicleLeaveButton = 'BOTTOMLEFT,UIParent,BOTTOMLEFT,404,134'
@@ -224,7 +211,6 @@ db.movers = function(layout, force)
 			E.db.movers.ElvUF_TargetTargetMover = 'BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-348,268'
 
 			-- Group Elements
-			E.db.movers.ElvUF_PartyMover = 'BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,478,426'
 			E.db.movers.ElvUF_RaidMover = 'TOPLEFT,ElvUIParent,BOTTOMLEFT,712,312'
 			E.db.movers.ElvUF_Raid40Mover = 'TOPLEFT,ElvUIParent,BOTTOMLEFT,712,312'
 			E.db.movers.ElvUF_RaidpetMover = 'TOPLEFT,ElvUIParent,BOTTOMLEFT,1207,250'
@@ -253,7 +239,6 @@ db.general = function()
 
 	E.db.general.questRewardSelect = true
 
-	E.db.general.guildBank = E.db.general.guildBank or {}
 	E.db.general.guildBank.countFont = Private.GetProfileFont()
 	E.db.general.guildBank.countFontOutline = 'OUTLINE'
 	E.db.general.guildBank.itemLevelFont = Private.GetProfileFont()
@@ -263,7 +248,6 @@ db.general = function()
 	E.db.general.autoAcceptInvite = false
 	E.db.general.autoRepair = 'PLAYER'
 
-	E.db.general.characterInfo = E.db.general.characterInfo or {}
 	E.db.general.characterInfo.highlightBlackDiamonds = true
 	E.db.general.characterInfo.showGems = true
 	E.db.general.characterInfo.showEnchants = false
@@ -303,8 +287,6 @@ db.general = function()
 	E.db.general.minimap.clusterBackdrop = false
 	E.db.general.minimap.locationFont = Private.GetProfileFont()
 	E.db.general.minimap.timeFont = Private.GetProfileFont()
-	E.db.general.minimap.icons = E.db.general.minimap.icons or {}
-	E.db.general.minimap.icons.battlefield = E.db.general.minimap.icons.battlefield or {}
 	E.db.general.minimap.icons.mail.position = 'TOPLEFT'
 	E.db.general.minimap.icons.mail.xOffset = 3
 	E.db.general.minimap.icons.mail.yOffset = -3
@@ -313,7 +295,6 @@ db.general = function()
 	E.db.general.valuecolor.g = 0.42352941176471
 	E.db.general.valuecolor.r = 1
 
-	E.db.general.backdropfadecolor = E.db.general.backdropfadecolor or {}
 	E.db.general.backdropfadecolor.a = 0.8
 
 	E.db.general.minimapButtonGrabber.growFrom = 'TOPRIGHT'
@@ -321,7 +302,6 @@ db.general = function()
 	E.db.general.minimapButtonGrabber.insideMinimap.enable = false
 	E.db.general.minimapButtonGrabber.buttonSpacing = -1
 
-	E.db.general.totems = E.db.general.totems or {}
 	E.db.general.totems.growthDirection = 'HORIZONTAL'
 	E.db.general.totems.spacing = 1
 	E.db.general.totems.size = 32
@@ -349,7 +329,6 @@ db.general = function()
 	}
 
 	for fontName, enable in pairs(generalFonts) do
-		E.db.general.fonts[fontName] = E.db.general.fonts[fontName] or {}
 		E.db.general.fonts[fontName].enable = enable
 		E.db.general.fonts[fontName].font = profileFont
 	end
@@ -421,7 +400,6 @@ db.bags = function()
 	E.db.bags.bagBar.mouseover = true
 	E.db.bags.bagBar.spacing = -1
 	E.db.bags.bagBar.font = Private.GetProfileFont()
-	E.db.bags.bagButtonSpacing = 0
 	E.db.bags.clearSearchOnClose = true
 	E.db.bags.countFont = Private.GetProfileFont()
 	E.db.bags.countFontOutline = 'OUTLINE'
@@ -563,7 +541,6 @@ end
 db.datatext = function()
 	E.db.datatexts.panels.CustomPanel_Left = E.db.datatexts.panels.CustomPanel_Left or {}
 	E.db.datatexts.panels.CustomPanel_Right = E.db.datatexts.panels.CustomPanel_Right or {}
-	E.db.datatexts.panels.LeftChatDataPanel = E.db.datatexts.panels.LeftChatDataPanel or {}
 
 	E.db.datatexts.font = Private.GetProfileFont()
 	E.db.datatexts.panels.CustomPanel_Left[1] = 'System'
@@ -599,7 +576,7 @@ db.tooltip = function()
 	E.db.tooltip.healthBar.text = false
 	E.db.tooltip.cursorAnchor = false
 	E.db.tooltip.healthBar.height = 2
-	E.db.tooltip.healthBar.statusPosition = 'Disabled'
+	E.db.tooltip.healthBar.statusPosition = 'DISABLED'
 
 	if Private.GetProfileResolution() == 'QUAD_HD' then
 		E.db.tooltip.headerFontSize = 14
@@ -614,28 +591,18 @@ db.tooltip = function()
 	end
 end
 
-db.actionbars = function(force)
-	if Private.GetBlacklist('actionBars') and not force then
-		return
-	end
-
+db.actionbars = function()
 	local showMouseover, showGrid = Private.GetActionBarsSettings()
 
-	E.db.cooldown = E.db.cooldown or {}
 	E.db.cooldown.targetAura = false
 
 	E.db.actionbar.cooldown.fonts.enable = true
 	E.db.actionbar.cooldown.fonts.font = Private.GetProfileFont()
-	E.db.actionbar.desaturateOnCooldown = true
 
-	E.db.cooldown.fonts = E.db.cooldown.fonts or {}
 	E.db.cooldown.fonts.enable = false
 	E.db.cooldown.fonts.font = Private.GetProfileFont()
 	E.db.cooldown.fonts.fontOutline = 'OUTLINE'
 
-	E.db.WeakAuras = E.db.WeakAuras or {}
-	E.db.WeakAuras.cooldown = E.db.WeakAuras.cooldown or {}
-	E.db.WeakAuras.cooldown.fonts = E.db.WeakAuras.cooldown.fonts or {}
 	E.db.WeakAuras.cooldown.fonts.enable = false
 	E.db.WeakAuras.cooldown.fonts.font = Private.GetProfileFont()
 	E.db.WeakAuras.cooldown.fonts.fontOutline = 'OUTLINE'
@@ -654,15 +621,10 @@ db.actionbars = function(force)
 	E.db.actionbar.barPet.backdrop = false
 	E.db.actionbar.barPet.buttonSpacing = -1
 	E.db.actionbar.barPet.buttonsPerRow = 10
-	E.db.actionbar.barPet.countFont = Private.GetProfileFont()
-	E.db.actionbar.barPet.countFontOutline = 'OUTLINE'
 	E.db.actionbar.barPet.hotkeyFont = Private.GetProfileFont()
 	E.db.actionbar.barPet.hotkeyFontOutline = 'OUTLINE'
 	E.db.actionbar.barPet.hotkeyTextXOffset = 1
 	E.db.actionbar.barPet.point = 'TOPLEFT'
-
-	E.db.actionbar.extraActionButton.hotkeyFont = Private.GetProfileFont()
-	E.db.actionbar.extraActionButton.hotkeyFontOutline = 'OUTLINE'
 
 	E.db.actionbar.microbar.alpha = 0.85
 	E.db.actionbar.microbar.backdropSpacing = 0
@@ -710,7 +672,6 @@ db.actionbars = function(force)
 
 	if Private.GetProfileResolution() == 'QUAD_HD' then
 		E.db.actionbar.fontSize = 14
-		E.db.actionbar.extraActionButton.hotkeyFontSize = 14
 
 		for i = 1, 10 do
 			E.db.actionbar['bar' .. i].buttonSize = 36
@@ -719,20 +680,13 @@ db.actionbars = function(force)
 			E.db.actionbar['bar' .. i].macroFontSize = 14
 		end
 
-		E.db.actionbar.vehicleExitButton = E.db.actionbar.vehicleExitButton or {}
 		E.db.actionbar.vehicleExitButton.size = 36
-		E.db.actionbar.vehicleExitButton.hotkeyFontSize = 14
-		E.db.actionbar.stanceBar = E.db.actionbar.stanceBar or {}
 		E.db.actionbar.stanceBar.buttonSize = 36
 		E.db.actionbar.stanceBar.hotkeyFontSize = 14
-		E.db.actionbar.microbar = E.db.actionbar.microbar or {}
 		E.db.actionbar.microbar.buttonHeight = 23
 		E.db.actionbar.microbar.buttonSize = 20
-		E.db.actionbar.barPet = E.db.actionbar.barPet or {}
 		E.db.actionbar.barPet.buttonSize = 36
-		E.db.actionbar.barPet.countFontSize = 14
 		E.db.actionbar.barPet.hotkeyFontSize = 14
-		E.db.actionbar.totemBar = E.db.actionbar.totemBar or {}
 		E.db.actionbar.totemBar.buttonSize = 36
 		E.db.actionbar.totemBar.flyoutSize = 36
 		E.db.actionbar.totemBar.spacing = -1
@@ -740,7 +694,6 @@ db.actionbars = function(force)
 		E.db.actionbar.cooldown.fonts.fontSize = 14
 	elseif Private.GetProfileResolution() == 'FULL_HD' then
 		E.db.actionbar.fontSize = 13
-		E.db.actionbar.extraActionButton.hotkeyFontSize = 13
 
 		for i = 1, 10 do
 			E.db.actionbar['bar' .. i].buttonSize = 32
@@ -749,20 +702,13 @@ db.actionbars = function(force)
 			E.db.actionbar['bar' .. i].macroFontSize = 13
 		end
 
-		E.db.actionbar.vehicleExitButton = E.db.actionbar.vehicleExitButton or {}
 		E.db.actionbar.vehicleExitButton.size = 32
-		E.db.actionbar.vehicleExitButton.hotkeyFontSize = 13
-		E.db.actionbar.stanceBar = E.db.actionbar.stanceBar or {}
 		E.db.actionbar.stanceBar.buttonSize = 32
 		E.db.actionbar.stanceBar.hotkeyFontSize = 13
-		E.db.actionbar.microbar = E.db.actionbar.microbar or {}
 		E.db.actionbar.microbar.buttonHeight = 21
 		E.db.actionbar.microbar.buttonSize = 19
-		E.db.actionbar.barPet = E.db.actionbar.barPet or {}
 		E.db.actionbar.barPet.buttonSize = 32
-		E.db.actionbar.barPet.countFontSize = 13
 		E.db.actionbar.barPet.hotkeyFontSize = 13
-		E.db.actionbar.totemBar = E.db.actionbar.totemBar or {}
 		E.db.actionbar.totemBar.buttonSize = 32
 		E.db.actionbar.totemBar.flyoutSize = 32
 		E.db.actionbar.totemBar.spacing = -1
@@ -772,13 +718,6 @@ db.actionbars = function(force)
 end
 
 db.unitframes = function(layout)
-
-	E.db.unitframe = E.db.unitframe or {}
-	E.db.unitframe.units = E.db.unitframe.units or {}
-	E.db.unitframe.units.raid = E.db.unitframe.units.raid or {}
-	E.db.unitframe.units.raid40 = E.db.unitframe.units.raid40 or {}
-	E.db.unitframe.units.party = E.db.unitframe.units.party or {}
-
 	E.db.unitframe.smartRaidFilter = false
 
 	E.db.unitframe.auraBlacklistModifier = 'NONE'
@@ -802,7 +741,6 @@ db.unitframes = function(layout)
 
 	E.db.unitframe.units.pet.customTexts = E.db.unitframe.units.pet.customTexts or {}
 	E.db.unitframe.units.pet.customTexts.UnitHealth = E.db.unitframe.units.pet.customTexts.UnitHealth or {}
-	E.db.unitframe.units.pet.customTexts.UnitName = E.db.unitframe.units.pet.customTexts.UnitName or {}
 	E.db.unitframe.units.pet.customTexts.UnitPower = E.db.unitframe.units.pet.customTexts.UnitPower or {}
 
 	E.db.unitframe.units.player.customTexts = E.db.unitframe.units.player.customTexts or {}
@@ -839,13 +777,8 @@ db.unitframes = function(layout)
 	local unitFrames = { 'party', 'raid', 'raid40', 'raidpet' }
 
 	for _, unitFrame in ipairs(unitFrames) do
-		E.db.unitframe.units[unitFrame] = E.db.unitframe.units[unitFrame] or {}
-		E.db.unitframe.units[unitFrame].buffIndicator = E.db.unitframe.units[unitFrame].buffIndicator or {}
-		E.db.unitframe.units[unitFrame].debuffs = E.db.unitframe.units[unitFrame].debuffs or {}
-		E.db.unitframe.units[unitFrame].buffs = E.db.unitframe.units[unitFrame].buffs or {}
-		E.db.unitframe.units[unitFrame].rdebuffs = E.db.unitframe.units[unitFrame].rdebuffs or {}
-
 		E.db.unitframe.units[unitFrame].buffIndicator.enable = true
+		E.db.unitframe.units[unitFrame].buffIndicator.size = indicatorBaseSize
 		E.db.unitframe.units[unitFrame].debuffs.enable = true
 		E.db.unitframe.units[unitFrame].buffs.enable = unitFrame ~= 'raidpet'
 		E.db.unitframe.units[unitFrame].rdebuffs.enable = unitFrame ~= 'raidpet' and unitFrame ~= 'party'
@@ -874,17 +807,7 @@ db.unitframes = function(layout)
 	E.db.unitframe.colors.frameGlow.mouseoverGlow.enable = false
 	E.db.unitframe.colors.frameGlow.mouseoverGlow.texture = Private.GetProfileTexture()
 	E.db.unitframe.colors.frameGlow.targetGlow.enable = false
-	E.db.unitframe.colors.health.b = 0.17254901960784
-	E.db.unitframe.colors.health.g = 0.17254901960784
-	E.db.unitframe.colors.health.r = 0.1921568627451
-	E.db.unitframe.colors.health_backdrop.b = 0.23137254901961
-	E.db.unitframe.colors.health_backdrop.g = 0.23137254901961
-	E.db.unitframe.colors.health_backdrop.r = 0.27058823529412
-	E.db.unitframe.colors.health_backdrop_dead.b = 0.46274509803922
-	E.db.unitframe.colors.health_backdrop_dead.g = 0.46274509803922
-	E.db.unitframe.colors.health_backdrop_dead.r = 0.51764705882353
 	E.db.unitframe.colors.healthclass = true
-	E.db.unitframe.colors.transparentHealth = E.private.MUI.general.profileSettings.unitframes.transparentHealth
 	E.db.unitframe.colors.power.MANA.b = 1
 	E.db.unitframe.colors.power.MANA.g = 0.86274509803922
 	E.db.unitframe.colors.power.MANA.r = 0.019607843137255
@@ -907,7 +830,6 @@ db.unitframes = function(layout)
 	E.db.unitframe.units.player.castbar.format = 'CURRENTMAX'
 	E.db.unitframe.units.player.castbar.spark = false
 	E.db.unitframe.units.player.classbar.enable = false
-	E.db.unitframe.units.player.colorOverride = 'FORCE_ON'
 	E.db.unitframe.units.player.customTexts.UnitPower.attachTextTo = 'Health'
 	E.db.unitframe.units.player.customTexts.UnitPower.enable = false
 	E.db.unitframe.units.player.customTexts.UnitPower.font = Private.GetProfileFont()
@@ -933,7 +855,6 @@ db.unitframes = function(layout)
 	E.db.unitframe.units.player.customTexts.UnitName.font = Private.GetProfileFont()
 	E.db.unitframe.units.player.customTexts.UnitName.fontOutline = 'OUTLINE'
 	E.db.unitframe.units.player.customTexts.UnitName.justifyH = 'RIGHT'
-	E.db.unitframe.units.player.customTexts.UnitName.text_format = '[name:abbrev]'
 	E.db.unitframe.units.player.debuffs.anchorPoint = 'TOPRIGHT'
 	E.db.unitframe.units.player.debuffs.enable = false
 	E.db.unitframe.units.player.healPrediction.enable = true
@@ -961,7 +882,6 @@ db.unitframes = function(layout)
 	E.db.unitframe.units.target.castbar.enable = Private.GetTargetCastBar()
 	E.db.unitframe.units.target.castbar.spark = false
 	E.db.unitframe.units.target.castbar.strataAndLevel.useCustomLevel = true
-	E.db.unitframe.units.target.colorOverride = 'FORCE_ON'
 
 	E.db.unitframe.units.target.customTexts.UnitPower.attachTextTo = 'Health'
 	E.db.unitframe.units.target.customTexts.UnitPower.enable = true
@@ -982,12 +902,11 @@ db.unitframes = function(layout)
 	E.db.unitframe.units.target.customTexts.UnitName.font = Private.GetProfileFont()
 	E.db.unitframe.units.target.customTexts.UnitName.fontOutline = 'OUTLINE'
 	E.db.unitframe.units.target.customTexts.UnitName.justifyH = 'LEFT'
-	E.db.unitframe.units.target.customTexts.UnitName.text_format = '[name:abbrev]'
 
 	E.db.unitframe.units.target.debuffs.attachTo = 'FRAME'
 	E.db.unitframe.units.target.debuffs.countFont = Private.GetProfileFont()
 	E.db.unitframe.units.target.debuffs.yOffset = -1
-	E.db.unitframe.units.target.debuffs.priority = 'Blacklist,Personal,RaidDebuffs,CCDebuffs,Friendly:Dispellable,Friendly:notCastByUnit,Friendly:CastByNPC'
+	E.db.unitframe.units.target.debuffs.priority = 'Blacklist,Personal,RaidDebuffs,CCDebuffs,Friendly:Dispellable,Friendly:notCastByUnit'
 	E.db.unitframe.units.target.fader.enable = false
 	E.db.unitframe.units.target.fader.range = false
 	E.db.unitframe.units.target.healPrediction.enable = true
@@ -1008,13 +927,11 @@ db.unitframes = function(layout)
 	E.db.unitframe.units.targettarget.debuffs.yOffset = -2
 	E.db.unitframe.units.targettarget.customTexts.UnitName.attachTextTo = 'Health'
 	E.db.unitframe.units.targettarget.customTexts.UnitName.enable = true
-	E.db.unitframe.units.targettarget.customTexts.UnitName.text_format = '[name:abbrev:medium]'
 	E.db.unitframe.units.targettarget.customTexts.UnitName.yOffset = 0
 	E.db.unitframe.units.targettarget.customTexts.UnitName.font = Private.GetProfileFont()
 	E.db.unitframe.units.targettarget.customTexts.UnitName.justifyH = 'CENTER'
 	E.db.unitframe.units.targettarget.customTexts.UnitName.fontOutline = 'OUTLINE'
 	E.db.unitframe.units.targettarget.customTexts.UnitName.xOffset = 0
-	E.db.unitframe.units.targettarget.colorOverride = 'FORCE_ON'
 	E.db.unitframe.units.targettarget.fader.enable = false
 	E.db.unitframe.units.targettarget.health.frequentUpdates = true
 	E.db.unitframe.units.targettarget.name.text_format = ''
@@ -1027,7 +944,7 @@ db.unitframes = function(layout)
 	-- UF: Pet
 	E.db.unitframe.units.pet.buffs.priority = 'Blacklist,Personal,PlayerBuffs,Dispellable'
 	E.db.unitframe.units.pet.debuffs.attachTo = 'BUFFS'
-	E.db.unitframe.units.pet.debuffs.priority = 'Blacklist,Personal,Boss,RaidDebuffs,CCDebuffs,Dispellable,Whitelist'
+	E.db.unitframe.units.pet.debuffs.priority = 'Blacklist,Personal,RaidDebuffs,CCDebuffs,Dispellable,Whitelist'
 	E.db.unitframe.units.pet.fader.enable = false
 	E.db.unitframe.units.pet.healPrediction.enable = false
 	E.db.unitframe.units.pet.name.text_format = ''
@@ -1036,7 +953,6 @@ db.unitframes = function(layout)
 	E.db.unitframe.units.pet.power.xOffset = 0
 	E.db.unitframe.units.pet.threatStyle = 'NONE'
 	E.db.unitframe.units.pet.castbar.enable = Private.GetPetCastBar()
-	E.db.unitframe.units.pet.colorOverride = 'FORCE_ON'
 	E.db.unitframe.units.pet.customTexts.UnitPower.attachTextTo = 'Power'
 	E.db.unitframe.units.pet.customTexts.UnitPower.enable = true
 	E.db.unitframe.units.pet.customTexts.UnitPower.font = Private.GetProfileFont()
@@ -1055,7 +971,6 @@ db.unitframes = function(layout)
 	E.db.unitframe.units.pet.customTexts.UnitHealth.yOffset = 0
 
 	-- UF: Focus
-	E.db.unitframe.units.focus.colorOverride = 'FORCE_ON'
 	E.db.unitframe.units.focus.disableTargetGlow = true
 	E.db.unitframe.units.focus.fader.enable = false
 	E.db.unitframe.units.focus.healPrediction.enable = false
@@ -1069,7 +984,6 @@ db.unitframes = function(layout)
 	E.db.unitframe.units.focus.buffs.anchorPoint = 'TOPRIGHT'
 	E.db.unitframe.units.focus.buffs.countFont = Private.GetProfileFont()
 	E.db.unitframe.units.focus.buffs.enable = false
-	E.db.unitframe.units.focus.buffs.growthX = 'LEFT'
 	E.db.unitframe.units.focus.buffs.maxDuration = 0
 	E.db.unitframe.units.focus.buffs.priority = 'Blacklist,Personal,nonPersonal'
 	E.db.unitframe.units.focus.buffs.yOffset = -2
@@ -1106,14 +1020,12 @@ db.unitframes = function(layout)
 	E.db.unitframe.units.focus.customTexts.UnitName.font = Private.GetProfileFont()
 	E.db.unitframe.units.focus.customTexts.UnitName.fontOutline = 'OUTLINE'
 	E.db.unitframe.units.focus.customTexts.UnitName.justifyH = 'LEFT'
-	E.db.unitframe.units.focus.customTexts.UnitName.text_format = '[name:abbrev:short]'
 
 	-- UF: Arena
 	E.db.unitframe.units.arena.buffs.countFont = Private.GetProfileFont()
 	E.db.unitframe.units.arena.buffs.enable = false
 	E.db.unitframe.units.arena.buffs.maxDuration = 0
-	E.db.unitframe.units.arena.buffs.priority = 'Blacklist,CastByUnit,Dispellable,Whitelist,RaidBuffsElvUI'
-	E.db.unitframe.units.arena.colorOverride = 'FORCE_ON'
+	E.db.unitframe.units.arena.buffs.priority = 'Blacklist,CastByUnit,Dispellable,Whitelist'
 
 	E.db.unitframe.units.arena.customTexts.UnitPower.attachTextTo = 'Health'
 	E.db.unitframe.units.arena.customTexts.UnitPower.enable = true
@@ -1134,12 +1046,11 @@ db.unitframes = function(layout)
 	E.db.unitframe.units.arena.customTexts.UnitName.font = Private.GetProfileFont()
 	E.db.unitframe.units.arena.customTexts.UnitName.fontOutline = 'OUTLINE'
 	E.db.unitframe.units.arena.customTexts.UnitName.justifyH = 'LEFT'
-	E.db.unitframe.units.arena.customTexts.UnitName.text_format = '[name:abbrev:short]'
 
 	E.db.unitframe.units.arena.debuffs.countFont = Private.GetProfileFont()
 	E.db.unitframe.units.arena.debuffs.enable = false
 	E.db.unitframe.units.arena.debuffs.maxDuration = 0
-	E.db.unitframe.units.arena.debuffs.priority = 'Blacklist,Boss,Personal,RaidDebuffs,CastByUnit,Whitelist'
+	E.db.unitframe.units.arena.debuffs.priority = 'Blacklist,Personal,RaidDebuffs,CastByUnit,Whitelist'
 	E.db.unitframe.units.arena.debuffs.yOffset = -3
 	E.db.unitframe.units.arena.growthDirection = 'UP'
 	E.db.unitframe.units.arena.healPrediction.enable = false
@@ -1156,7 +1067,6 @@ db.unitframes = function(layout)
 	E.db.unitframe.units.boss.buffs.enable = true
 	E.db.unitframe.units.boss.buffs.anchorPoint = 'RIGHT'
 	E.db.unitframe.units.boss.buffs.numrows = 2
-	E.db.unitframe.units.boss.colorOverride = 'FORCE_ON'
 
 	E.db.unitframe.units.boss.customTexts.UnitPower.attachTextTo = 'Health'
 	E.db.unitframe.units.boss.customTexts.UnitPower.enable = true
@@ -1177,7 +1087,6 @@ db.unitframes = function(layout)
 	E.db.unitframe.units.boss.customTexts.UnitName.font = Private.GetProfileFont()
 	E.db.unitframe.units.boss.customTexts.UnitName.fontOutline = 'OUTLINE'
 	E.db.unitframe.units.boss.customTexts.UnitName.justifyH = 'LEFT'
-	E.db.unitframe.units.boss.customTexts.UnitName.text_format = '[name:abbrev:short]'
 
 	E.db.unitframe.units.boss.castbar.enable = false
 
@@ -1202,15 +1111,12 @@ db.unitframes = function(layout)
 	E.db.unitframe.units.tank.rdebuffs.font = Private.GetProfileFont()
 	E.db.unitframe.units.tank.targetsGroup.enable = false
 	E.db.unitframe.units.tank.threatStyle = 'NONE'
-	E.db.unitframe.units.tank.verticalSpacing = 1
 
 	-- UF: Party
-	E.db.unitframe.units.party.buffs.enable = true
 	E.db.unitframe.units.party.buffs.anchorPoint = 'BOTTOMLEFT'
 	E.db.unitframe.units.party.buffs.attachTo = 'HEALTH'
 	E.db.unitframe.units.party.buffs.countFont = Private.GetProfileFont()
 	E.db.unitframe.units.party.buffs.perrow = 3
-	E.db.unitframe.units.party.colorOverride = 'FORCE_ON'
 	E.db.unitframe.units.party.customTexts.DeadGhostStatus.attachTextTo = 'Health'
 	E.db.unitframe.units.party.customTexts.DeadGhostStatus.enable = true
 	E.db.unitframe.units.party.customTexts.DeadGhostStatus.font = Private.GetProfileFont()
@@ -1242,7 +1148,7 @@ db.unitframes = function(layout)
 	E.db.unitframe.units.party.customTexts.UnitName.yOffset = 0
 	E.db.unitframe.units.party.debuffs.countFont = Private.GetProfileFont()
 	E.db.unitframe.units.party.debuffs.perrow = 3
-	E.db.unitframe.units.party.groupBy = 'ROLE'
+	E.db.unitframe.units.party.groupBy = 'GROUP'
 	E.db.unitframe.units.party.healPrediction.enable = true
 	E.db.unitframe.units.party.health.text_format = ''
 	E.db.unitframe.units.party.name.text_format = ''
@@ -1253,7 +1159,7 @@ db.unitframes = function(layout)
 	E.db.unitframe.units.party.power.text_format = ''
 	E.db.unitframe.units.party.rdebuffs.font = Private.GetProfileFont()
 	E.db.unitframe.units.party.rdebuffs.fontOutline = 'OUTLINE'
-	E.db.unitframe.units.party.readycheckIcon.attachTo = 'CENTER'
+	E.db.unitframe.units.party.readycheckIcon.attachTo = 'Frame'
 	E.db.unitframe.units.party.readycheckIcon.yOffset = 13
 	E.db.unitframe.units.party.roleIcon.enable = true
 	E.db.unitframe.units.party.sortDir = 'DESC'
@@ -1261,7 +1167,6 @@ db.unitframes = function(layout)
 	E.db.unitframe.units.party.horizontalSpacing = -1
 
 	-- DPS/TANK UF: Raid 1
-	E.db.unitframe.units.raid.colorOverride = 'FORCE_ON'
 	E.db.unitframe.units.raid.customTexts.DeadGhostStatus.attachTextTo = 'Health'
 	E.db.unitframe.units.raid.customTexts.DeadGhostStatus.enable = true
 	E.db.unitframe.units.raid.customTexts.DeadGhostStatus.font = Private.GetProfileFont()
@@ -1274,9 +1179,8 @@ db.unitframes = function(layout)
 	E.db.unitframe.units.raid.customTexts.UnitName.font = Private.GetProfileFont()
 	E.db.unitframe.units.raid.customTexts.UnitName.fontOutline = 'OUTLINE'
 	E.db.unitframe.units.raid.customTexts.UnitName.justifyH = 'CENTER'
-	E.db.unitframe.units.raid.customTexts.UnitName.text_format = '[name:abbrev:short]'
 
-	E.db.unitframe.units.raid.groupBy = 'ROLE'
+	E.db.unitframe.units.raid.groupBy = 'GROUP'
 	E.db.unitframe.units.raid.horizontalSpacing = -1
 	E.db.unitframe.units.raid.name.text_format = ''
 	E.db.unitframe.units.raid.numGroups = 5
@@ -1287,15 +1191,11 @@ db.unitframes = function(layout)
 	E.db.unitframe.units.raid.power.position = 'RIGHT'
 	E.db.unitframe.units.raid.power.yOffset = 0
 	E.db.unitframe.units.raid.raidRoleIcons.enable = true
-	E.db.unitframe.units.raid.readycheckIcon.attachTo = 'CENTER'
+	E.db.unitframe.units.raid.readycheckIcon.attachTo = 'Frame'
 	E.db.unitframe.units.raid.readycheckIcon.yOffset = 13
-
-	if E.db.unitframe.units.raid.roleIcon then
-		E.db.unitframe.units.raid.roleIcon.damager = false
-		E.db.unitframe.units.raid.roleIcon.enable = false
-		E.db.unitframe.units.raid.roleIcon.healer = false
-	end
-
+	E.db.unitframe.units.raid.roleIcon.damager = false
+	E.db.unitframe.units.raid.roleIcon.enable = false
+	E.db.unitframe.units.raid.roleIcon.healer = false
 	E.db.unitframe.units.raid.verticalSpacing = -1
 	E.db.unitframe.units.raid.health.text_format = ''
 	E.db.unitframe.units.raid.healPrediction.enable = true
@@ -1309,7 +1209,6 @@ db.unitframes = function(layout)
 	E.db.unitframe.units.raid.rdebuffs.fontOutline = 'OUTLINE'
 
 	-- DPS/TANK UF: Raid 40
-	E.db.unitframe.units.raid40.colorOverride = 'FORCE_ON'
 	E.db.unitframe.units.raid40.customTexts.DeadGhostStatus.attachTextTo = 'Health'
 	E.db.unitframe.units.raid40.customTexts.DeadGhostStatus.enable = true
 	E.db.unitframe.units.raid40.customTexts.DeadGhostStatus.font = Private.GetProfileFont()
@@ -1322,9 +1221,8 @@ db.unitframes = function(layout)
 	E.db.unitframe.units.raid40.customTexts.UnitName.font = Private.GetProfileFont()
 	E.db.unitframe.units.raid40.customTexts.UnitName.fontOutline = 'OUTLINE'
 	E.db.unitframe.units.raid40.customTexts.UnitName.justifyH = 'CENTER'
-	E.db.unitframe.units.raid40.customTexts.UnitName.text_format = '[name:abbrev:short]'
 
-	E.db.unitframe.units.raid40.groupBy = 'ROLE'
+	E.db.unitframe.units.raid40.groupBy = 'GROUP'
 	E.db.unitframe.units.raid40.health.yOffset = 0
 	E.db.unitframe.units.raid40.horizontalSpacing = -1
 	E.db.unitframe.units.raid40.name.text_format = ''
@@ -1333,7 +1231,7 @@ db.unitframes = function(layout)
 	E.db.unitframe.units.raid40.power.position = 'RIGHT'
 	E.db.unitframe.units.raid40.power.yOffset = 0
 	E.db.unitframe.units.raid40.raidRoleIcons.enable = true
-	E.db.unitframe.units.raid40.readycheckIcon.attachTo = 'CENTER'
+	E.db.unitframe.units.raid40.readycheckIcon.attachTo = 'Frame'
 	E.db.unitframe.units.raid40.readycheckIcon.yOffset = 13
 	E.db.unitframe.units.raid40.verticalSpacing = -1
 	E.db.unitframe.units.raid40.numGroups = 8
@@ -1366,9 +1264,9 @@ db.unitframes = function(layout)
 	E.db.unitframe.units.raidpet.customTexts.UnitName.xOffset = 0
 	E.db.unitframe.units.raidpet.customTexts.UnitName.yOffset = 0
 
+	E.db.unitframe.units.raidpet.enable = Private.GetRaidPets()
+
 	if layout == 'DPS/Tank' then
-		E.db.unitframe.units.party.customTexts.UnitName.text_format = '[name:abbrev:short]'
-		E.db.unitframe.units.raidpet.enable = Private.GetRaidPets()
 		E.db.unitframe.units.player.castbar.displayTarget = false
 		E.db.unitframe.units.party.debuffs.xOffset = 2
 		E.db.unitframe.units.party.debuffs.numrows = 2
@@ -1382,15 +1280,12 @@ db.unitframes = function(layout)
 			E.db.unitframe.units.party.debuffs.xOffset = 0
 			E.db.unitframe.units.party.debuffs.numrows = 1
 			E.db.unitframe.units.party.growthDirection = 'RIGHT_DOWN'
-			E.db.unitframe.units.party.customTexts.UnitName.text_format = '[name:abbrev:short]'
 		elseif layout == 'Healer-V' then
 			E.db.unitframe.units.party.debuffs.xOffset = 2
 			E.db.unitframe.units.party.debuffs.numrows = 2
-			E.db.unitframe.units.party.customTexts.UnitName.text_format = '[name:abbrev:short]'
 		end
 		E.db.unitframe.units.party.petsGroup.xOffset = 0
 		E.db.unitframe.units.party.petsGroup.yOffset = -3
-		E.db.unitframe.units.raidpet.enable = Private.GetRaidPets()
 		E.db.unitframe.units.player.castbar.displayTarget = true
 		E.db.unitframe.units.raid.growthDirection = 'RIGHT_DOWN'
 		E.db.unitframe.units.raid40.growthDirection = 'RIGHT_DOWN'
@@ -1428,7 +1323,6 @@ db.unitframes = function(layout)
 		E.db.unitframe.units.pet.castbar.fontSize = 13
 		E.db.unitframe.units.pet.customTexts.UnitPower.size = 14
 		E.db.unitframe.units.pet.customTexts.UnitHealth.size = 14
-		E.db.unitframe.units.pet.customTexts.UnitName.size = 14
 
 		E.db.unitframe.units.target.width = 259
 		E.db.unitframe.units.target.height = 51
@@ -1724,7 +1618,6 @@ db.unitframes = function(layout)
 		E.db.unitframe.units.pet.castbar.fontSize = 13
 		E.db.unitframe.units.pet.customTexts.UnitPower.size = 13
 		E.db.unitframe.units.pet.customTexts.UnitHealth.size = 13
-		E.db.unitframe.units.pet.customTexts.UnitName.size = 13
 
 		E.db.unitframe.units.target.width = 235
 		E.db.unitframe.units.target.height = 44
@@ -2270,8 +2163,6 @@ db.filters = function()
 	}
 
 	-- Aura Filters
-	E.global['unitframe']['aurafilters'] = E.global['unitframe']['aurafilters'] or {}
-
 	local AddSpellId = function(spellId, filter, type)
 		if not spellId or not filter then
 			return
@@ -2350,18 +2241,16 @@ db.filters = function()
 		end
 	end
 
-	E.global['unitframe']['buffwatch'] = E.global['unitframe']['buffwatch'] or {}
-
 	E.global['unitframe']['buffwatch']['MAGE'] = {
 		[54646] = {
-			['sizeOverride'] = 15,
+			['sizeOffset'] = 15 - indicatorBaseSize,
 			['point'] = 'TOPLEFT',
 			['style'] = 'texturedIcon',
 			['onlyShowMissing'] = false,
 		},
 		[48066] = {
 			['enabled'] = true,
-			['sizeOverride'] = 10,
+			['sizeOffset'] = 10 - indicatorBaseSize,
 			['point'] = 'TOP',
 			['xOffset'] = 0,
 			['yOffset'] = 0,
@@ -2387,7 +2276,7 @@ db.filters = function()
 			['textThreshold'] = -1,
 			['yOffset'] = 0,
 			['style'] = 'texturedIcon',
-			['sizeOverride'] = 15,
+			['sizeOffset'] = 15 - indicatorBaseSize,
 			['color'] = {
 				['b'] = 1,
 				['g'] = 0.41960784313725,
@@ -2397,7 +2286,7 @@ db.filters = function()
 		},
 		[48066] = {
 			['enabled'] = true,
-			['sizeOverride'] = 10,
+			['sizeOffset'] = 10 - indicatorBaseSize,
 			['point'] = 'TOP',
 			['xOffset'] = 0,
 			['yOffset'] = 0,
@@ -2420,7 +2309,7 @@ db.filters = function()
 		},
 		-- PoM
 		[48111] = {
-			['sizeOverride'] = indicatorSize,
+			['sizeOffset'] = indicatorSize - indicatorBaseSize,
 			['style'] = 'texturedIcon',
 			['point'] = 'TOPRIGHT',
 			['xOffset'] = -(indicatorSize + 1),
@@ -2428,7 +2317,7 @@ db.filters = function()
 		},
 		-- Weakened Soul
 		[6788] = {
-			['sizeOverride'] = 13,
+			['sizeOffset'] = 13 - indicatorBaseSize,
 			['point'] = 'TOP',
 			['style'] = 'texturedIcon',
 		},
@@ -2441,13 +2330,13 @@ db.filters = function()
 				['g'] = 0,
 				['r'] = 1,
 			},
-			['sizeOverride'] = indicatorSize,
+			['sizeOffset'] = indicatorSize - indicatorBaseSize,
 			['style'] = 'texturedIcon',
 			['onlyShowMissing'] = false,
 		},
 		-- Renew
 		[48068] = {
-			['sizeOverride'] = indicatorSize,
+			['sizeOffset'] = indicatorSize - indicatorBaseSize,
 			['style'] = 'texturedIcon',
 			['decimalThreshold'] = -1,
 			['point'] = 'BOTTOMRIGHT',
@@ -2457,14 +2346,14 @@ db.filters = function()
 	E.global['unitframe']['buffwatch']['PALADIN'] = {
 		[6940] = {
 			['enabled'] = false,
-			['sizeOverride'] = 13,
+			['sizeOffset'] = 13 - indicatorBaseSize,
 			['point'] = 'BOTTOMLEFT',
 			['style'] = 'texturedIcon',
 			['yOffset'] = -2,
 		},
 		[10278] = {
 			['enabled'] = false,
-			['sizeOverride'] = 13,
+			['sizeOffset'] = 13 - indicatorBaseSize,
 			['point'] = 'BOTTOMLEFT',
 			['style'] = 'texturedIcon',
 			['yOffset'] = -2,
@@ -2482,19 +2371,19 @@ db.filters = function()
 				['g'] = 0,
 				['b'] = 0,
 			},
-			['sizeOverride'] = 10,
+			['sizeOffset'] = 10 - indicatorBaseSize,
 			['onlyShowMissing'] = false,
 		},
 		[1038] = {
 			['enabled'] = false,
-			['sizeOverride'] = 13,
+			['sizeOffset'] = 13 - indicatorBaseSize,
 			['point'] = 'BOTTOMLEFT',
 			['style'] = 'texturedIcon',
 			['yOffset'] = -2,
 		},
 		[1044] = {
 			['enabled'] = false,
-			['sizeOverride'] = 13,
+			['sizeOffset'] = 13 - indicatorBaseSize,
 			['point'] = 'BOTTOMLEFT',
 			['style'] = 'texturedIcon',
 			['yOffset'] = -3,
@@ -2508,11 +2397,11 @@ db.filters = function()
 				['g'] = 0,
 				['b'] = 0,
 			},
-			['sizeOverride'] = indicatorSize,
+			['sizeOffset'] = indicatorSize - indicatorBaseSize,
 			['decimalThreshold'] = -1,
 		},
 		[53601] = {
-			['sizeOverride'] = indicatorSize,
+			['sizeOffset'] = indicatorSize - indicatorBaseSize,
 			['point'] = 'TOPRIGHT',
 			['decimalThreshold'] = -1,
 			['anyUnit'] = false,
@@ -2524,7 +2413,7 @@ db.filters = function()
 	E.global['unitframe']['buffwatch']['SHAMAN'] = {
 		-- Riptide
 		[61301] = {
-			['sizeOverride'] = indicatorSize,
+			['sizeOffset'] = indicatorSize - indicatorBaseSize,
 			['style'] = 'texturedIcon',
 			['decimalThreshold'] = 1,
 			['point'] = 'TOPRIGHT',
@@ -2532,7 +2421,7 @@ db.filters = function()
 		-- Power Word: Shield
 		[48066] = {
 			['enabled'] = true,
-			['sizeOverride'] = 10,
+			['sizeOffset'] = 10 - indicatorBaseSize,
 			['point'] = 'TOP',
 			['xOffset'] = 0,
 			['yOffset'] = 0,
@@ -2548,7 +2437,7 @@ db.filters = function()
 		},
 		-- Earthliving
 		[52000] = {
-			['sizeOverride'] = indicatorSize,
+			['sizeOffset'] = indicatorSize - indicatorBaseSize,
 			['style'] = 'texturedIcon',
 			['xOffset'] = -(indicatorSize + 1),
 			['decimalThreshold'] = 1,
@@ -2575,7 +2464,7 @@ db.filters = function()
 		--
 		-- Earth Shield
 		[49284] = {
-			['sizeOverride'] = indicatorSize,
+			['sizeOffset'] = indicatorSize - indicatorBaseSize,
 			['point'] = 'BOTTOMRIGHT',
 			['decimalThreshold'] = 1,
 			['color'] = {
@@ -2592,7 +2481,7 @@ db.filters = function()
 	E.global['unitframe']['buffwatch']['DRUID'] = {
 		-- Wild Growth
 		[53251] = {
-			['sizeOverride'] = indicatorSize,
+			['sizeOffset'] = indicatorSize - indicatorBaseSize,
 			['style'] = 'texturedIcon',
 			['color'] = {
 				['b'] = 0.72549019607843,
@@ -2608,7 +2497,7 @@ db.filters = function()
 		},
 		-- Lifebloom
 		[48451] = {
-			['sizeOverride'] = indicatorSize,
+			['sizeOffset'] = indicatorSize - indicatorBaseSize,
 			['style'] = 'texturedIcon',
 			['decimalThreshold'] = 0,
 			['color'] = {
@@ -2625,7 +2514,7 @@ db.filters = function()
 		},
 		-- Rejuvenation
 		[48441] = {
-			['sizeOverride'] = 15,
+			['sizeOffset'] = 15 - indicatorBaseSize,
 			['style'] = 'texturedIcon',
 			['textColor'] = {
 				['g'] = 0.90196078431373,
@@ -2642,7 +2531,7 @@ db.filters = function()
 		},
 		-- Regrowth
 		[48443] = {
-			['sizeOverride'] = indicatorSize,
+			['sizeOffset'] = indicatorSize - indicatorBaseSize,
 			['style'] = 'texturedIcon',
 			['point'] = 'TOPRIGHT',
 			['xOffset'] = -(indicatorSize + 1),
@@ -2661,7 +2550,7 @@ db.filters = function()
 			['yOffset'] = 0,
 			['style'] = 'texturedIcon',
 			['id'] = 48066,
-			['sizeOverride'] = 10,
+			['sizeOffset'] = 10 - indicatorBaseSize,
 			['color'] = {
 				['b'] = 0,
 				['g'] = 0,
@@ -2671,14 +2560,13 @@ db.filters = function()
 		},
 	}
 
-	E.db.unitframe.units.raid.debuffs.priority =
-		'Blacklist,BLACKLIST: Debuff Indicators,RaidDebuffs_VoA,RaidDebuffs_OS,RaidDebuffs_Naxx,RaidDebuffs_EoE,RaidDebuffs_Ulduar,RaidDebuffs_ToGC,RaidDebuffs_ICC,RaidDebuffs_RS,Dispellable'
-	E.db.unitframe.units.raid40.debuffs.priority =
-		'Blacklist,BLACKLIST: Debuff Indicators,RaidDebuffs_VoA,RaidDebuffs_OS,RaidDebuffs_Naxx,RaidDebuffs_EoE,RaidDebuffs_Ulduar,RaidDebuffs_ToGC,RaidDebuffs_ICC,RaidDebuffs_RS,Dispellable'
-	E.db.unitframe.units.party.debuffs.priority =
-		'Blacklist,RaidDebuffs_VoA,RaidDebuffs_OS,RaidDebuffs_Naxx,RaidDebuffs_EoE,RaidDebuffs_Ulduar,RaidDebuffs_ToGC,RaidDebuffs_ICC,RaidDebuffs_RS,Dispellable'
-	E.db.unitframe.units.raidpet.debuffs.priority =
-		'Blacklist,RaidDebuffs_VoA,RaidDebuffs_OS,RaidDebuffs_Naxx,RaidDebuffs_EoE,RaidDebuffs_Ulduar,RaidDebuffs_ToGC,RaidDebuffs_ICC,RaidDebuffs_RS,Dispellable'
+	local raidDebuffs =
+		'RaidDebuffs_VoA,RaidDebuffs_OS,RaidDebuffs_Naxx,RaidDebuffs_EoE,RaidDebuffs_Ulduar,RaidDebuffs_ToGC,RaidDebuffs_ICC,RaidDebuffs_RS,Dispellable'
+
+	E.db.unitframe.units.raid.debuffs.priority = 'Blacklist,BLACKLIST: Debuff Indicators,' .. raidDebuffs
+	E.db.unitframe.units.raid40.debuffs.priority = 'Blacklist,BLACKLIST: Debuff Indicators,' .. raidDebuffs
+	E.db.unitframe.units.party.debuffs.priority = 'Blacklist,' .. raidDebuffs
+	E.db.unitframe.units.raidpet.debuffs.priority = 'Blacklist,' .. raidDebuffs
 end
 
 function Private.ImportElvUI(layout)
@@ -2686,7 +2574,8 @@ function Private.ImportElvUI(layout)
 	local keepMovers = Private.GetBlacklist('movers')
 	local keepActionBars = Private.GetBlacklist('actionBars')
 	local currentMovers = keepMovers and CopyDBValue(E.db.movers)
-	local currentActionBars = keepActionBars and CopyDBActionBarSections(E.db.actionbar)
+	local currentActionBars = keepActionBars and CopyDBKeys(E.db.actionbar, actionBarSections)
+	local currentBarMovers = keepActionBars and E.db.movers and CopyDBKeys(E.db.movers, actionBarMovers)
 
 	E.data:SetProfile(profileName)
 
@@ -2694,7 +2583,7 @@ function Private.ImportElvUI(layout)
 	Private.PrivateDB()
 	Private.LoadPlugins()
 
-	db.movers(layout, keepMovers)
+	db.movers(layout)
 	db.general()
 	db.auras()
 	db.bags()
@@ -2702,7 +2591,8 @@ function Private.ImportElvUI(layout)
 	db.databars()
 	db.datatext()
 	db.tooltip()
-	db.actionbars(keepActionBars)
+	db.actionbars()
+	RestoreDBValues(E.db.movers, currentBarMovers)
 	RestoreDBValues(E.db.movers, currentMovers)
 	RestoreDBValues(E.db.actionbar, currentActionBars)
 	db.unitframes(layout)
@@ -2711,9 +2601,6 @@ function Private.ImportElvUI(layout)
 
 	Private.ChangeTheme('DARK')
 
-	if E.StaggeredUpdateAll then
-		E:StaggeredUpdateAll()
-	end
 	E:UpdateAll(true)
 
 	Private:PluginInstallStepComplete('ElvUI ' .. profileName)

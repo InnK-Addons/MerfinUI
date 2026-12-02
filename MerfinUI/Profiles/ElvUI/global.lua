@@ -1,78 +1,43 @@
-local addonName, Private = ...
-local E, L, V, P, G = unpack(ElvUI)
+local _, Private = ...
+local E = unpack(ElvUI)
 local DT = E:GetModule('DataTexts')
 
 function Private.GlobalDB()
-	ElvDB.global = ElvDB.global or {}
-	ElvDB.global.general = ElvDB.global.general or {}
+	local fullHD = Private.GetProfileResolution() == 'FULL_HD'
+	local panelWidths = {
+		CustomPanel_Left = fullHD and 396 or 471,
+		CustomPanel_Right = fullHD and 230 or 250,
+	}
 
-	E.global.unitframe.raidDebuffIndicator = E.global.unitframe.raidDebuffIndicator or {}
+	E.global.general.UIScale = fullHD and 0.71111111111111 or 0.53333333333333
+
 	E.global.unitframe.raidDebuffIndicator.otherFilter = 'Debuff Indicators'
 	E.global.unitframe.raidDebuffIndicator.instanceFilter = 'Debuff Indicators'
 
-	DT:BuildPanelFrame('CustomPanel_Left')
-	DT:BuildPanelFrame('CustomPanel_Right')
+	for name, width in pairs(panelWidths) do
+		DT:BuildPanelFrame(name)
 
-	E.global.datatexts.customPanels = E.global.datatexts.customPanels or {}
-	E.global.datatexts.customPanels.CustomPanel_Left = E.global.datatexts.customPanels.CustomPanel_Left or {}
-	E.global.datatexts.customPanels.CustomPanel_Left.backdrop = true
-	E.global.datatexts.customPanels.CustomPanel_Left.benikuiStyle = true
-	E.global.datatexts.customPanels.CustomPanel_Left.border = true
-	E.global.datatexts.customPanels.CustomPanel_Left.enable = false
-	E.global.datatexts.customPanels.CustomPanel_Left.fonts = E.global.datatexts.customPanels.CustomPanel_Left.fonts or {}
-	E.global.datatexts.customPanels.CustomPanel_Left.fonts.enable = true
-	E.global.datatexts.customPanels.CustomPanel_Left.fonts.font = Private.GetProfileFont()
-	E.global.datatexts.customPanels.CustomPanel_Left.fonts.fontOutline = 'OUTLINE'
-	E.global.datatexts.customPanels.CustomPanel_Left.frameLevel = 1
-	E.global.datatexts.customPanels.CustomPanel_Left.frameStrata = 'LOW'
-	E.global.datatexts.customPanels.CustomPanel_Left.growth = 'HORIZONTAL'
-	E.global.datatexts.customPanels.CustomPanel_Left.mouseover = false
-	E.global.datatexts.customPanels.CustomPanel_Left.name = 'CustomPanel_Left'
-	E.global.datatexts.customPanels.CustomPanel_Left.numPoints = 2
-	E.global.datatexts.customPanels.CustomPanel_Left.panelTransparency = true
-	E.global.datatexts.customPanels.CustomPanel_Left.textJustify = 'CENTER'
-	E.global.datatexts.customPanels.CustomPanel_Left.tooltipAnchor = 'ANCHOR_TOPLEFT'
-	E.global.datatexts.customPanels.CustomPanel_Left.tooltipXOffset = -17
-	E.global.datatexts.customPanels.CustomPanel_Left.tooltipYOffset = 4
-	E.global.datatexts.customPanels.CustomPanel_Left.visibility = ''
-	E.global.datatexts.customPanels.CustomPanel_Right = E.global.datatexts.customPanels.CustomPanel_Right or {}
-	E.global.datatexts.customPanels.CustomPanel_Right.backdrop = true
-	E.global.datatexts.customPanels.CustomPanel_Right.benikuiStyle = true
-	E.global.datatexts.customPanels.CustomPanel_Right.border = true
-	E.global.datatexts.customPanels.CustomPanel_Right.enable = false
-	E.global.datatexts.customPanels.CustomPanel_Right.fonts = E.global.datatexts.customPanels.CustomPanel_Right.fonts or {}
-	E.global.datatexts.customPanels.CustomPanel_Right.fonts.enable = true
-	E.global.datatexts.customPanels.CustomPanel_Right.fonts.font = Private.GetProfileFont()
-	E.global.datatexts.customPanels.CustomPanel_Right.fonts.fontOutline = 'OUTLINE'
-	E.global.datatexts.customPanels.CustomPanel_Right.frameLevel = 1
-	E.global.datatexts.customPanels.CustomPanel_Right.frameStrata = 'LOW'
-	E.global.datatexts.customPanels.CustomPanel_Right.growth = 'HORIZONTAL'
-	E.global.datatexts.customPanels.CustomPanel_Right.mouseover = false
-	E.global.datatexts.customPanels.CustomPanel_Right.name = 'CustomPanel_Right'
-	E.global.datatexts.customPanels.CustomPanel_Right.numPoints = 2
-	E.global.datatexts.customPanels.CustomPanel_Right.panelTransparency = true
-	E.global.datatexts.customPanels.CustomPanel_Right.textJustify = 'CENTER'
-	E.global.datatexts.customPanels.CustomPanel_Right.tooltipAnchor = 'ANCHOR_TOPLEFT'
-	E.global.datatexts.customPanels.CustomPanel_Right.tooltipXOffset = -17
-	E.global.datatexts.customPanels.CustomPanel_Right.tooltipYOffset = 4
-	E.global.datatexts.customPanels.CustomPanel_Right.visibility = ''
-
-	if Private.GetProfileResolution() == 'QUAD_HD' then
-		ElvDB.global.general.UIScale = 0.53333333333333
-		E.global.datatexts.customPanels.CustomPanel_Left.fonts.fontSize = 14
-		E.global.datatexts.customPanels.CustomPanel_Left.height = 23
-		E.global.datatexts.customPanels.CustomPanel_Left.width = 471
-		E.global.datatexts.customPanels.CustomPanel_Right.fonts.fontSize = 14
-		E.global.datatexts.customPanels.CustomPanel_Right.height = 23
-		E.global.datatexts.customPanels.CustomPanel_Right.width = 250
-	elseif Private.GetProfileResolution() == 'FULL_HD' then
-		ElvDB.global.general.UIScale = 0.71111111111111
-		E.global.datatexts.customPanels.CustomPanel_Left.fonts.fontSize = 13
-		E.global.datatexts.customPanels.CustomPanel_Left.height = 21
-		E.global.datatexts.customPanels.CustomPanel_Left.width = 396
-		E.global.datatexts.customPanels.CustomPanel_Right.fonts.fontSize = 13
-		E.global.datatexts.customPanels.CustomPanel_Right.height = 21
-		E.global.datatexts.customPanels.CustomPanel_Right.width = 230
+		local panel = E.global.datatexts.customPanels[name]
+		panel.backdrop = true
+		panel.border = true
+		panel.fonts.enable = true
+		panel.fonts.font = Private.GetProfileFont()
+		panel.fonts.fontOutline = 'OUTLINE'
+		panel.fonts.fontSize = fullHD and 13 or 14
+		panel.frameLevel = 1
+		panel.frameStrata = 'LOW'
+		panel.growth = 'HORIZONTAL'
+		panel.height = fullHD and 21 or 23
+		panel.mouseover = false
+		panel.name = name
+		panel.numPoints = 2
+		panel.panelTransparency = true
+		panel.textJustify = 'CENTER'
+		panel.tooltipAnchor = 'ANCHOR_TOPLEFT'
+		panel.tooltipXOffset = -17
+		panel.tooltipYOffset = 4
+		panel.visibility = ''
+		panel.width = width
 	end
 
 	E.global.datatexts.settings.Gold.goldFormat = 'CONDENSED'

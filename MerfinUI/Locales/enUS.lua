@@ -1,11 +1,11 @@
-local addonName, Private = ...
-local L = Private.L or {}
+local _, Private = ...
+local L = {}
 Private.L = L
 
 -- Make missing translations available
 setmetatable(L, {
 	__index = function(self, key)
-		self[key] = key or ''
+		self[key] = key
 		return key
 	end,
 })
@@ -39,7 +39,6 @@ L['Show Mouseover'] = 'Show Mouseover'
 L['Action Bar Settings'] = 'Action Bar Settings'
 L['Default Texture'] = 'Default Texture'
 L['Color Theme'] = 'Color Theme'
-L['Click on the button below to set color theme of ElvUI unit frames.\n- Normal Theme would enable class colorized frames;\n- Dark Theme would darken them and put Unit Names texts class colorized'] = 'Click on the button below to set color theme of ElvUI unit frames.\n- Normal Theme would enable class colorized frames;\n- Dark Theme would darken them and put Unit Names texts class colorized'
 L['Links'] = 'Links'
 L['Profiles (ElvUI)'] = 'Profiles (ElvUI)'
 L['Set Actual Version'] = 'Set Actual Version'
@@ -51,15 +50,13 @@ L['Deadly Boss Mods'] = 'Deadly Boss Mods'
 L['Click on the button to set action bars visibility.'] = 'Click on the button to set action bars visibility.'
 L['Click on the button to set color theme.'] = 'Click on the button to set color theme.'
 L['Apply my ElvUI layouts for DPS/Tank or Healer roles. Includes both horizontal and vertical layouts for party frames.'] = 'Apply my ElvUI layouts for DPS/Tank or Healer roles. Includes both horizontal and vertical layouts for party frames.'
-L['Backdrop'] = 'Backdrop'
+L['Boss Mods'] = 'Boss Mods'
 L['Choose Blizzard default combat text or xCT profiles for more compact and customizable numbers.'] = 'Choose Blizzard default combat text or xCT profiles for more compact and customizable numbers.'
 L['Choose between Cell or ElvUI raid frames and apply optimized layouts for raids and dungeons.'] = 'Choose between Cell or ElvUI raid frames and apply optimized layouts for raids and dungeons.'
 L['Combat Text'] = 'Combat Text'
-L['Dead'] = 'Dead'
 L['Details'] = 'Details'
 L['Ignore Modules'] = 'Ignore Modules'
 L['General'] = 'General'
-L['Main'] = 'Main'
 L['Movers'] = 'Movers'
 L['Player Castbar'] = 'Player Castbar'
 L['Pet Castbar'] = 'Pet Castbar'
@@ -110,6 +107,8 @@ L['Shows the MerfinUI button in the Game Menu.'] = 'Shows the MerfinUI button in
 L["This installer will quickly set up all addons and profiles (except for WeakAuras, as neither the full installer currently handles WeakAuras). With just one click, everything will be configured, followed by a reload at the end. If you're unsure, consider using the standard installer instead."] = "This installer will quickly set up all addons and profiles (except for WeakAuras, as neither the full installer currently handles WeakAuras). With just one click, everything will be configured, followed by a reload at the end. If you're unsure, consider using the standard installer instead."
 L['Welcome to the Quick installation for %s.'] = 'Welcome to the Quick installation for %s.'
 L['You need to enable %s.'] = 'You need to enable %s.'
+L['%s is not installed.'] = '%s is not installed.'
+L['%s will be set up after a reload.'] = '%s will be set up after a reload.'
 L['Class'] = 'Class'
 L['Class Theme'] = 'Class Theme'
 L['Dark'] = 'Dark'
@@ -128,11 +127,12 @@ L['|cffffff00MerfinUI:|r profile version was changed to recent v%s'] = '|cffffff
 L['Nameplates'] = 'Nameplates'
 L['Classic'] = 'Classic'
 L['Modern'] = 'Modern'
-L['Nameplate Style'] = 'Nameplate Style'
 L['Choose the design of the nameplates above the heads of units.'] = 'Choose the design of the nameplates above the heads of units.'
+L['Choose the design of the nameplates above the heads of units. Classic: text above the health bar, side auras (default look).'] = 'Choose the design of the nameplates above the heads of units. Classic: text above the health bar, side auras (default look).'
+L['Choose the design of the nameplates above the heads of units. Modern: compact bar, text inside the health bar, buffs below and debuffs above.'] = 'Choose the design of the nameplates above the heads of units. Modern: compact bar, text inside the health bar, buffs below and debuffs above.'
 L["Couldn't find next plugins: |cff00c3ff%s|r"] = "Couldn't find next plugins: |cff00c3ff%s|r"
 L['%s. Please, download and enable them in-game. After that re-install the layout again to get all the features!'] = '%s. Please, download and enable them in-game. After that re-install the layout again to get all the features!'
 L['|cffff0000MerfinUI Installation:|r'] = '|cffff0000MerfinUI Installation:|r'
+L['Failed to import the %s profile. Update %s and try again.'] = 'Failed to import the %s profile. Update %s and try again.'
 L['WindTools'] = 'WindTools'
 L['Click on the button to apply the MerfinUI font and texture to all WindTools modules. Sizes, outlines and colors are left untouched.'] = 'Click on the button to apply the MerfinUI font and texture to all WindTools modules. Sizes, outlines and colors are left untouched.'
-L['Apply the MerfinUI font and texture to all WindTools modules. Sizes, outlines and colors are left untouched.'] = 'Apply the MerfinUI font and texture to all WindTools modules. Sizes, outlines and colors are left untouched.'

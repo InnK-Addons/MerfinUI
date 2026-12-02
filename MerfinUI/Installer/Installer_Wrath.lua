@@ -1,11 +1,13 @@
 local Private = select(2, ...)
 local L = Private.L
 local E = unpack(ElvUI)
-local Version = tostring(Private.Version)
+local PI = E:GetModule('PluginInstaller')
+local Version = Private.Version
 
 local ReloadUI = ReloadUI
 local format = string.format
-local StopMusic = StopMusic
+
+local reopenOptions, pendingRaidFrames
 
 function Private:PluginInstallStepComplete(plugin)
 	PluginInstallStepComplete:Hide()
@@ -14,53 +16,75 @@ function Private:PluginInstallStepComplete(plugin)
 end
 
 function Private:InstallComplete()
-	if GetCVarBool('Sound_EnableMusic') then
-		StopMusic()
-	end
-
-	E.global.MUI.install_version = Version
 	E.private.MUI.install_version = Version
 
 	ReloadUI()
 end
 
-local function SelectCombatText(layout)
-	if Private.Import_xCT(layout) then
-		Private.PendingCombatTextLayout = layout
-	end
-end
-
 local function SelectRaidFrames(frames, layout)
-	Private.PendingRaidFrameSelection = nil
+	pendingRaidFrames = Private.ImportRaidFrames(frames, layout, true) and frames or nil
+end
 
-	if Private.ImportRaidFrames(frames, layout, true) then
-		Private.PendingRaidFrameSelection = frames
+local function CommitRaidFrames()
+	if pendingRaidFrames then
+		Private.ApplyRaidFrameAddOnSelection(pendingRaidFrames)
+		pendingRaidFrames = nil
 	end
 end
 
-function Private.CommitRaidFrameSelection()
-	local frames = Private.PendingRaidFrameSelection
-	if not frames or not PluginInstallFrame or PluginInstallFrame.CurrentPage ~= 5 then
-		return
-	end
+function Private.SetupInstallerFrame()
+	local frame = PluginInstallFrame
 
-	Private.ApplyRaidFrameAddOnSelection(frames)
-	Private.PendingRaidFrameSelection = nil
+	frame:EnableMouse(true)
+	frame:RegisterForDrag('LeftButton')
+	frame:SetClampedToScreen(true)
+	frame:SetScript('OnDragStart', frame.StartMoving)
+	frame:SetScript('OnDragStop', frame.StopMovingOrSizing)
+
+	PluginInstallCloseButton:HookScript('OnClick', function()
+		CommitRaidFrames()
+
+		if reopenOptions then
+			reopenOptions = nil
+			Private.OpenOptions()
+		end
+	end)
+
+	hooksecurefunc(PI, 'SetPage', CommitRaidFrames)
+
+	PluginInstallStepComplete:SetScript('OnShow', function(self)
+		if not self.message then
+			self:Hide()
+			return
+		end
+
+		self.text:SetText(self.message)
+		E:UIFrameFadeOut(self, 3.5, 1, 0)
+		E:Delay(4, self.Hide, self)
+		self.message = nil
+	end)
 end
 
-function Private.CommitCombatTextSelection()
-	local layout = Private.PendingCombatTextLayout
-	if not layout or not PluginInstallFrame or PluginInstallFrame.CurrentPage ~= 8 then
-		return
+function Private.QueueInstaller(installerData, reopen)
+	reopenOptions = reopen
+
+	if reopen then
+		E.Libs.AceConfigDialog:Close('ElvUI')
 	end
 
-	if layout == 'Blizzard' then
-		DisableAddOn('xCT+')
-	else
-		EnableAddOn('xCT+')
-	end
+	PI:Queue(installerData)
+end
 
-	Private.PendingCombatTextLayout = nil
+local function SetOption(index, text, func, arg1, arg2)
+	local button = PluginInstallFrame['Option' .. index]
+
+	button:Show()
+	button:SetScript('OnClick', function()
+		if not E:AlertCombat() then
+			func(arg1, arg2)
+		end
+	end)
+	button:SetText(text)
 end
 
 Private.InstallerData = {
@@ -82,9 +106,7 @@ Private.InstallerData = {
 			PluginInstallFrame.Desc3:SetText(
 				L["Don't forget to click Finished in the final step. This will reload your UI and apply all the settings."]
 			)
-			PluginInstallFrame.Option1:Show()
-			PluginInstallFrame.Option1:SetScript('OnClick', Private.InstallComplete)
-			PluginInstallFrame.Option1:SetText(L['Skip Process'])
+			SetOption(1, L['Skip Process'], Private.InstallComplete)
 		end,
 
 		[2] = function()
@@ -93,11 +115,7 @@ Private.InstallerData = {
 				L['The World of Warcraft game client stores all its configurations in console variables (CVars). These variables control various aspects of the game, including graphics, sound, and the user interface.']
 			)
 			PluginInstallFrame.Desc3:SetText(L['Importance: |cff4beb2cOptional|r'])
-			PluginInstallFrame.Option1:Show()
-			PluginInstallFrame.Option1:SetScript('OnClick', function()
-				Private.Set_CVars()
-			end)
-			PluginInstallFrame.Option1:SetText(L['Load CVars'])
+			SetOption(1, L['Load CVars'], Private.Set_CVars)
 		end,
 
 		[3] = function()
@@ -106,11 +124,7 @@ Private.InstallerData = {
 				L['This will set up the chat windows to look like this:\n\nGNL - CL - LT - GLD - GRP - PM.']
 			)
 			PluginInstallFrame.Desc2:SetText(L['Importance: |cff4beb2cOptional|r'])
-			PluginInstallFrame.Option1:Show()
-			PluginInstallFrame.Option1:SetScript('OnClick', function()
-				Private.SetupChat()
-			end)
-			PluginInstallFrame.Option1:SetText(L['Setup Chat'])
+			SetOption(1, L['Setup Chat'], Private.SetupChat)
 		end,
 
 		[4] = function()
@@ -119,21 +133,9 @@ Private.InstallerData = {
 				L["Click the button below to apply the layout of your choice, depending on your role: DPS/Tank or Healer. Use Healer-H if you prefer horizontal party frames (similar to your raid frames). Choose Healer-V if you'd like your party frames to grow vertically. I personally prefer the vertical layout, but it's up to you!"]
 			)
 			PluginInstallFrame.Desc2:SetText(L['Importance: |cff4beb2cHigh|r'])
-			PluginInstallFrame.Option1:Show()
-			PluginInstallFrame.Option1:SetScript('OnClick', function()
-				Private.ImportElvUI('DPS/Tank')
-			end)
-			PluginInstallFrame.Option1:SetText('DPS/Tank')
-			PluginInstallFrame.Option2:Show()
-			PluginInstallFrame.Option2:SetScript('OnClick', function()
-				Private.ImportElvUI('Healer-H')
-			end)
-			PluginInstallFrame.Option2:SetText('Healer-H')
-			PluginInstallFrame.Option3:Show()
-			PluginInstallFrame.Option3:SetScript('OnClick', function()
-				Private.ImportElvUI('Healer-V')
-			end)
-			PluginInstallFrame.Option3:SetText('Healer-V')
+			SetOption(1, 'DPS/Tank', Private.ImportElvUI, 'DPS/Tank')
+			SetOption(2, 'Healer-H', Private.ImportElvUI, 'Healer-H')
+			SetOption(3, 'Healer-V', Private.ImportElvUI, 'Healer-V')
 		end,
 
 		[5] = function()
@@ -142,53 +144,25 @@ Private.InstallerData = {
 				L['Cell is a standalone addon included in my AddOns pack. It is a powerful raid frame addon inspired by CompactRaid, Grid2, Aptechka, and VuhDo. With its user-friendly interface, Cell offers a smooth and intuitive experience.']
 			)
 			PluginInstallFrame.Desc2:SetText(L['Importance: |cff4beb2cHigh|r'])
-			PluginInstallFrame.Option1:Show()
-			PluginInstallFrame.Option1:SetScript('OnClick', function()
-				SelectRaidFrames('Cell', 'DPS/Tank')
-			end)
-			PluginInstallFrame.Option1:SetText('Cell (DPS/Tank)')
-			PluginInstallFrame.Option2:Show()
-			PluginInstallFrame.Option2:SetScript('OnClick', function()
-				SelectRaidFrames('Cell', 'Healer-H')
-			end)
-			PluginInstallFrame.Option2:SetText('Cell (Healer-H)')
-			PluginInstallFrame.Option3:Show()
-			PluginInstallFrame.Option3:SetScript('OnClick', function()
-				SelectRaidFrames('Cell', 'Healer-V')
-			end)
-			PluginInstallFrame.Option3:SetText('Cell (Healer-V)')
-			PluginInstallFrame.Option4:Show()
-			PluginInstallFrame.Option4:SetScript('OnClick', function()
-				SelectRaidFrames('ElvUI')
-			end)
-			PluginInstallFrame.Option4:SetText(L['ElvUI Frames'])
+			SetOption(1, 'Cell (DPS/Tank)', SelectRaidFrames, 'Cell', 'DPS/Tank')
+			SetOption(2, 'Cell (Healer-H)', SelectRaidFrames, 'Cell', 'Healer-H')
+			SetOption(3, 'Cell (Healer-V)', SelectRaidFrames, 'Cell', 'Healer-V')
+			SetOption(4, L['ElvUI Frames'], SelectRaidFrames, 'ElvUI')
 		end,
 
 		[6] = function()
 			PluginInstallFrame.SubTitle:SetText(L['Damage Meter'])
 			PluginInstallFrame.Desc1:SetText(L['Click on the button to adjust settings.'])
 			PluginInstallFrame.Desc3:SetText(L['Importance: |cff4beb2cHigh|r'])
-			PluginInstallFrame.Option1:Show()
-			PluginInstallFrame.Option1:SetScript('OnClick', function()
-				Private.ImportDetails('Normal')
-			end)
-			PluginInstallFrame.Option1:SetText(L['Details'])
+			SetOption(1, L['Details'], Private.ImportDetails, 'DARK')
 		end,
 
 		[7] = function()
 			PluginInstallFrame.SubTitle:SetText(L['Action Bar Settings'])
 			PluginInstallFrame.Desc1:SetText(L['Click on the button to set action bars visibility.'])
 			PluginInstallFrame.Desc3:SetText(L['Importance: |cff4beb2cOptional|r'])
-			PluginInstallFrame.Option1:Show()
-			PluginInstallFrame.Option1:SetScript('OnClick', function()
-				Private.ActionBarsVisibility(true)
-			end)
-			PluginInstallFrame.Option1:SetText(L['Show Always'])
-			PluginInstallFrame.Option2:Show()
-			PluginInstallFrame.Option2:SetScript('OnClick', function()
-				Private.ActionBarsVisibility(false)
-			end)
-			PluginInstallFrame.Option2:SetText(L['Show Mouseover'])
+			SetOption(1, L['Show Always'], Private.ActionBarsVisibility, true)
+			SetOption(2, L['Show Mouseover'], Private.ActionBarsVisibility, false)
 		end,
 
 		[8] = function()
@@ -197,53 +171,25 @@ Private.InstallerData = {
 				L['Here you can choose how to display Combat Text (damage, healing numbers, etc.). If you prefer the normal numbers above the mobs, click on Blizzard. If you prefer damage numbers to be stacked in one place, use xCT — either xCT DPS/Tank or xCT Healer, depending on your spec.']
 			)
 			PluginInstallFrame.Desc2:SetText(L['Importance: |cff4beb2cHigh|r'])
-			PluginInstallFrame.Option1:Show()
-			PluginInstallFrame.Option1:SetScript('OnClick', function()
-				SelectCombatText('Blizzard')
-			end)
-			PluginInstallFrame.Option1:SetText('Blizzard CText')
-			PluginInstallFrame.Option2:Show()
-			PluginInstallFrame.Option2:SetScript('OnClick', function()
-				SelectCombatText('DPS/Tank')
-			end)
-			PluginInstallFrame.Option2:SetText('xCT+ DPS/Tank')
-			PluginInstallFrame.Option3:Show()
-			PluginInstallFrame.Option3:SetScript('OnClick', function()
-				SelectCombatText('Healer')
-			end)
-			PluginInstallFrame.Option3:SetText('xCT+ Healer')
+			SetOption(1, 'Blizzard CText', Private.SetCombatText, 'Blizzard')
+			SetOption(2, 'xCT+ DPS/Tank', Private.SetCombatText, 'DPS/Tank')
+			SetOption(3, 'xCT+ Healer', Private.SetCombatText, 'Healer')
 		end,
 
 		[9] = function()
 			PluginInstallFrame.SubTitle:SetText(L['Deadly Boss Mods'])
 			PluginInstallFrame.Desc1:SetText(L['Click on the button to adjust settings.'])
 			PluginInstallFrame.Desc2:SetText(L['Importance: |cff4beb2cHigh|r'])
-			PluginInstallFrame.Option1:Show()
-			PluginInstallFrame.Option1:SetScript('OnClick', function()
-				Private.ImportDBM('DPS/Tank')
-			end)
-			PluginInstallFrame.Option1:SetText('DPS/Tank')
-			PluginInstallFrame.Option2:Show()
-			PluginInstallFrame.Option2:SetScript('OnClick', function()
-				Private.ImportDBM('Healer')
-			end)
-			PluginInstallFrame.Option2:SetText('Healer')
+			SetOption(1, 'DPS/Tank', Private.ImportDBM, 'DPS/Tank')
+			SetOption(2, 'Healer', Private.ImportDBM, 'Healer')
 		end,
 
 		[10] = function()
 			PluginInstallFrame.SubTitle:SetText(L['Color Theme'])
 			PluginInstallFrame.Desc1:SetText(L['Click on the button to set color theme.'])
 			PluginInstallFrame.Desc3:SetText(L['Importance: |cff4beb2cOptional|r'])
-			PluginInstallFrame.Option1:Show()
-			PluginInstallFrame.Option1:SetScript('OnClick', function()
-				Private.ChangeTheme('Dark')
-			end)
-			PluginInstallFrame.Option1:SetText(L['Dark Theme'])
-			PluginInstallFrame.Option2:Show()
-			PluginInstallFrame.Option2:SetScript('OnClick', function()
-				Private.ChangeTheme('Normal')
-			end)
-			PluginInstallFrame.Option2:SetText(L['Class Theme'])
+			SetOption(1, L['Dark Theme'], Private.ChangeTheme, 'Dark')
+			SetOption(2, L['Class Theme'], Private.ChangeTheme, 'Normal')
 		end,
 
 		[11] = function()
@@ -252,11 +198,7 @@ Private.InstallerData = {
 				L['Click on the button to apply the MerfinUI font and texture to all WindTools modules. Sizes, outlines and colors are left untouched.']
 			)
 			PluginInstallFrame.Desc3:SetText(L['Importance: |cff4beb2cOptional|r'])
-			PluginInstallFrame.Option1:Show()
-			PluginInstallFrame.Option1:SetScript('OnClick', function()
-				Private.ImportWindTools()
-			end)
-			PluginInstallFrame.Option1:SetText(L['WindTools'])
+			SetOption(1, L['WindTools'], Private.ImportWindTools)
 		end,
 
 		[12] = function()
@@ -265,9 +207,7 @@ Private.InstallerData = {
 			PluginInstallFrame.Desc2:SetText(
 				L['You must click the button below to finalize the process and automatically reload your UI.']
 			)
-			PluginInstallFrame.Option1:Show()
-			PluginInstallFrame.Option1:SetScript('OnClick', Private.InstallComplete)
-			PluginInstallFrame.Option1:SetText(L['Finished'])
+			SetOption(1, L['Finished'], Private.InstallComplete)
 		end,
 	},
 
@@ -293,31 +233,30 @@ Private.InstallerData = {
 	StepTitleTextJustification = 'RIGHT',
 }
 
-Private.QuickInstall = function(layout, theme)
-	local roleLayout = (layout == 'Healer-H' or layout == 'Healer-V' or layout == 'Healer') and 'Healer' or 'DPS/Tank'
-	local frameLayout = layout == 'Healer' and 'Healer-H' or layout
+local function QuickInstall(role, theme)
+	local layout = role == 'Healer' and 'Healer-H' or role
 
 	Private.Set_CVars()
 	Private.SetupChat()
-	Private.ImportElvUI(frameLayout)
+	Private.ImportElvUI(layout)
 	Private.ImportWindTools()
-	Private.Import_xCT(roleLayout)
-	Private.ImportDBM(roleLayout)
+	Private.SetCombatText(role)
+	Private.ImportDBM(role)
 
 	if E:IsAddOnEnabled('Cell') then
-		Private.ImportRaidFrames('Cell', frameLayout)
+		Private.ImportRaidFrames('Cell', layout)
 	else
 		Private.ImportRaidFrames('ElvUI')
 	end
 
-	Private.ChangeTheme(theme or 'Dark')
+	Private.ChangeTheme(theme)
 
 	Private:InstallComplete()
 end
 
 Private.InstallerQuick = {
 
-	Title = format('|cff4beb2c%s %s|r', Private.Name, 'Installation'),
+	Title = format('|cff4beb2c%s %s|r', Private.Name, L['Installation']),
 	Name = Private.Name,
 	tutorialImage = 'Interface\\AddOns\\MerfinUI\\Media\\Textures\\logo_wotlk1.blp',
 
@@ -330,26 +269,10 @@ Private.InstallerQuick = {
 			PluginInstallFrame.Desc1:SetText(
 				L["This installer will quickly set up all addons and profiles (except for WeakAuras, as neither the full installer currently handles WeakAuras). With just one click, everything will be configured, followed by a reload at the end. If you're unsure, consider using the standard installer instead."]
 			)
-			PluginInstallFrame.Option1:Show()
-			PluginInstallFrame.Option1:SetScript('OnClick', function()
-				Private.QuickInstall('DPS/Tank', 'Dark')
-			end)
-			PluginInstallFrame.Option1:SetText(L['DPS/Tank'] .. ' ' .. L['Dark'])
-			PluginInstallFrame.Option2:Show()
-			PluginInstallFrame.Option2:SetScript('OnClick', function()
-				Private.QuickInstall('Healer', 'Dark')
-			end)
-			PluginInstallFrame.Option2:SetText(L['Healer'] .. ' ' .. L['Dark'])
-			PluginInstallFrame.Option3:Show()
-			PluginInstallFrame.Option3:SetScript('OnClick', function()
-				Private.QuickInstall('DPS/Tank', 'Normal')
-			end)
-			PluginInstallFrame.Option3:SetText(L['DPS/Tank'] .. ' ' .. L['Class'])
-			PluginInstallFrame.Option4:Show()
-			PluginInstallFrame.Option4:SetScript('OnClick', function()
-				Private.QuickInstall('Healer', 'Normal')
-			end)
-			PluginInstallFrame.Option4:SetText(L['Healer'] .. ' ' .. L['Class'])
+			SetOption(1, L['DPS/Tank'] .. ' ' .. L['Dark'], QuickInstall, 'DPS/Tank', 'Dark')
+			SetOption(2, L['Healer'] .. ' ' .. L['Dark'], QuickInstall, 'Healer', 'Dark')
+			SetOption(3, L['DPS/Tank'] .. ' ' .. L['Class'], QuickInstall, 'DPS/Tank', 'Normal')
+			SetOption(4, L['Healer'] .. ' ' .. L['Class'], QuickInstall, 'Healer', 'Normal')
 		end,
 	},
 

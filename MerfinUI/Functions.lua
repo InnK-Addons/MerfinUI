@@ -1,10 +1,8 @@
-local addonName, Private = ...
-local E, L, V, P, G = unpack(ElvUI)
-local LSM = LibStub:GetLibrary('LibSharedMedia-3.0')
+local _, Private = ...
+local E = unpack(ElvUI)
+local LSM = E.Libs.LSM
 local UF = E:GetModule('UnitFrames')
-local individualUnits = { 'player', 'pet', 'pettarget', 'target', 'targettarget', 'targettargettarget', 'focus', 'focustarget' }
-local groupUnits = { 'party', 'raid1', 'raid2', 'raid3' }
-local customTexts = { 'UnitHealth', 'UnitName', 'UnitPower', 'DeadGhostStatus', 'OfflineStatus' }
+local themeUnits = { 'player', 'target', 'targettarget', 'focus', 'boss', 'arena', 'party', 'raid', 'raid40' }
 
 -- @returns mouseover, showGrid bool
 function Private.GetActionBarsSettings()
@@ -86,40 +84,20 @@ end
 
 -- Apply unit frames settings from profileSettings to ElvUI DB and update frames.
 function Private.UnitFramesSettings()
-	E.db.unitframe = E.db.unitframe or {}
-	E.db.unitframe.units = E.db.unitframe.units or {}
+	local units = E.db.unitframe.units
 
-	local castBars = {
-		player = Private.GetPlayerCastBar,
-		pet = Private.GetPetCastBar,
-		target = Private.GetTargetCastBar,
-		focus = Private.GetFocusCastBar,
-	}
+	units.player.castbar.enable = Private.GetPlayerCastBar()
+	units.pet.castbar.enable = Private.GetPetCastBar()
+	units.target.castbar.enable = Private.GetTargetCastBar()
+	units.focus.castbar.enable = Private.GetFocusCastBar()
 
-	for unit, getter in pairs(castBars) do
-		E.db.unitframe.units[unit] = E.db.unitframe.units[unit] or {}
-		E.db.unitframe.units[unit].castbar = E.db.unitframe.units[unit].castbar or {}
-		E.db.unitframe.units[unit].castbar.enable = getter()
-	end
+	units.player.portrait.enable = Private.GetPlayerPortrait()
+	units.player.portrait.overlay = true
+	units.target.portrait.enable = Private.GetTargetPortrait()
+	units.target.portrait.overlay = true
 
-	local portraits = {
-		player = Private.GetPlayerPortrait,
-		target = Private.GetTargetPortrait,
-	}
-
-	for unit, getter in pairs(portraits) do
-		E.db.unitframe.units[unit] = E.db.unitframe.units[unit] or {}
-		E.db.unitframe.units[unit].portrait = E.db.unitframe.units[unit].portrait or {}
-		E.db.unitframe.units[unit].portrait.enable = getter()
-		E.db.unitframe.units[unit].portrait.overlay = true
-	end
-
-	E.db.unitframe.units.party = E.db.unitframe.units.party or {}
-	E.db.unitframe.units.party.petsGroup = E.db.unitframe.units.party.petsGroup or {}
-	E.db.unitframe.units.party.petsGroup.enable = Private.GetPartyPets()
-
-	E.db.unitframe.units.raidpet = E.db.unitframe.units.raidpet or {}
-	E.db.unitframe.units.raidpet.enable = Private.GetRaidPets()
+	units.party.petsGroup.enable = Private.GetPartyPets()
+	units.raidpet.enable = Private.GetRaidPets()
 
 	E:UpdateAll(true)
 end
@@ -137,121 +115,80 @@ function Private.GetMediaPath(mediaType, key)
 	return hashTable[key]
 end
 
-function Private.ActionBarsSettings()
-	local mouseover, showGrid = Private.GetActionBarsSettings()
-
+local function SetActionBarsMouseover(mouseover)
 	for i = 1, 10 do
 		E.db.actionbar['bar' .. i].mouseover = mouseover
-		E.db.actionbar['bar' .. i].showGrid = showGrid
 	end
 
 	E.db.actionbar.barPet.mouseover = mouseover
 	E.db.actionbar.microbar.mouseover = mouseover
 	E.db.actionbar.stanceBar.mouseover = mouseover
 	E.db.actionbar.totemBar.mouseover = mouseover
+end
+
+function Private.ActionBarsSettings()
+	local mouseover, showGrid = Private.GetActionBarsSettings()
+
+	SetActionBarsMouseover(mouseover)
+
+	for i = 1, 10 do
+		E.db.actionbar['bar' .. i].showGrid = showGrid
+	end
 
 	E:UpdateAll(true)
 end
 
 function Private.ActionBarsVisibility(isAlways)
-	local mouseover = not isAlways
+	E.private.MUI.general.profileSettings.actionbars.showMouseover = not isAlways
 
-	E.private.MUI.general.profileSettings.actionbars.showMouseover = mouseover
-
-	for i = 1, 10 do
-		E.db.actionbar['bar' .. i].mouseover = mouseover
-	end
-
-	E.db.actionbar.barPet.mouseover = mouseover
-	E.db.actionbar.microbar.mouseover = mouseover
-	E.db.actionbar.stanceBar.mouseover = mouseover
-	E.db.actionbar.totemBar.mouseover = mouseover
+	SetActionBarsMouseover(not isAlways)
 
 	E:UpdateAll(true)
 end
 
+local function SetColor(target, color)
+	target.r, target.g, target.b = color.r, color.g, color.b
+end
+
 function Private.ChangeTheme(theme)
-	theme = string.upper(theme or 'NORMAL')
+	local dark = string.upper(theme or 'NORMAL') == 'DARK'
+	local units, colors = E.db.unitframe.units, E.db.unitframe.colors
 
-	if theme == 'DARK' then
-		for unitFrame in pairs(E.db.unitframe.units) do
-			E.db.unitframe.units[unitFrame].colorOverride = 'FORCE_OFF'
-		end
+	for _, unit in pairs(units) do
+		unit.colorOverride = dark and 'FORCE_OFF' or 'FORCE_ON'
+	end
 
-		E.db.unitframe.colors.useDeadBackdrop = true
-		E.db.unitframe.colors.transparentHealth = true
+	colors.useDeadBackdrop = dark
+	colors.transparentHealth = dark
 
+	if dark then
 		local color, backdropColor, dead = Private.GetDarkThemeColors()
 
-		E.db.unitframe.colors.health.b = color.b
-		E.db.unitframe.colors.health.g = color.g
-		E.db.unitframe.colors.health.r = color.r
-		E.db.unitframe.colors.health_backdrop.b = backdropColor.b
-		E.db.unitframe.colors.health_backdrop.g = backdropColor.g
-		E.db.unitframe.colors.health_backdrop.r = backdropColor.r
-		E.db.unitframe.colors.health_backdrop_dead.b = dead.b
-		E.db.unitframe.colors.health_backdrop_dead.g = dead.g
-		E.db.unitframe.colors.health_backdrop_dead.r = dead.r
-		E.db.unitframe.units['player'].customTexts.UnitName.text_format = '[namecolor][name:abbrev:short]'
-		E.db.unitframe.units['target'].customTexts.UnitName.text_format = '[namecolor][name:abbrev:short]'
-		E.db.unitframe.units['targettarget'].customTexts.UnitName.text_format = '[namecolor][name:abbrev:short]'
-		E.db.unitframe.units['focus'].customTexts.UnitName.text_format = '[namecolor][name:abbrev:short]'
-		E.db.unitframe.units['boss'].customTexts.UnitName.text_format = '[namecolor][name:abbrev:short]'
-		E.db.unitframe.units['arena'].customTexts.UnitName.text_format = '[namecolor][name:abbrev:short]'
-		E.db.unitframe.units['party'].customTexts.UnitName.text_format = '[namecolor][name:abbrev:short]'
-		E.db.unitframe.units['raid'].customTexts.UnitName.text_format = '[namecolor][name:abbrev:short]'
-		E.db.unitframe.units['raid40'].customTexts.UnitName.text_format = '[namecolor][name:abbrev:short]'
+		SetColor(colors.health, color)
+		SetColor(colors.health_backdrop, backdropColor)
+		SetColor(colors.health_backdrop_dead, dead)
+	else
+		SetColor(colors.health, { r = 0.1921568627451, g = 0.17254901960784, b = 0.17254901960784 })
+		SetColor(colors.health_backdrop, { r = 0.27058823529412, g = 0.23137254901961, b = 0.23137254901961 })
+		SetColor(colors.health_backdrop_dead, { r = 0.51764705882353, g = 0.46274509803922, b = 0.46274509803922 })
+	end
 
-		if E:IsAddOnEnabled('Details') then
-			Private.ImportDetails('Dark')
-		end
-		if E:IsAddOnEnabled('Cell') then
-			Private.ApplyCellColorTheme('DARK')
-		end
-	elseif theme == 'NORMAL' then
-		for unitFrame in pairs(E.db.unitframe.units) do
-			E.db.unitframe.units[unitFrame].colorOverride = 'FORCE_ON'
-		end
-
-		E.db.unitframe.colors.useDeadBackdrop = false
-		E.db.unitframe.colors.transparentHealth = false
-
-		E.db.unitframe.colors.health.b = 0.17254901960784
-		E.db.unitframe.colors.health.g = 0.17254901960784
-		E.db.unitframe.colors.health.r = 0.1921568627451
-		E.db.unitframe.colors.health_backdrop.b = 0.23137254901961
-		E.db.unitframe.colors.health_backdrop.g = 0.23137254901961
-		E.db.unitframe.colors.health_backdrop.r = 0.27058823529412
-		E.db.unitframe.colors.health_backdrop_dead.b = 0.46274509803922
-		E.db.unitframe.colors.health_backdrop_dead.g = 0.46274509803922
-		E.db.unitframe.colors.health_backdrop_dead.r = 0.51764705882353
-
-		E.db.unitframe.units['player'].customTexts.UnitName.text_format = '[name:abbrev:short]'
-		E.db.unitframe.units['target'].customTexts.UnitName.text_format = '[name:abbrev:short]'
-		E.db.unitframe.units['targettarget'].customTexts.UnitName.text_format = '[name:abbrev:short]'
-		E.db.unitframe.units['focus'].customTexts.UnitName.text_format = '[name:abbrev:short]'
-		E.db.unitframe.units['boss'].customTexts.UnitName.text_format = '[name:abbrev:short]'
-		E.db.unitframe.units['arena'].customTexts.UnitName.text_format = '[name:abbrev:short]'
-		E.db.unitframe.units['party'].customTexts.UnitName.text_format = '[name:abbrev:short]'
-		E.db.unitframe.units['raid'].customTexts.UnitName.text_format = '[name:abbrev:short]'
-		E.db.unitframe.units['raid40'].customTexts.UnitName.text_format = '[name:abbrev:short]'
-
-		if E:IsAddOnEnabled('Details') then
-			Private.ImportDetails('NORMAL')
-		end
-		if E:IsAddOnEnabled('Cell') then
-			Private.ApplyCellColorTheme('NORMAL')
+	for _, unit in ipairs(themeUnits) do
+		local name = units[unit].customTexts and units[unit].customTexts.UnitName
+		if name then
+			name.text_format = dark and '[namecolor][name:abbrev:short]' or '[name:abbrev:short]'
 		end
 	end
 
-	UF:Update_AllFrames()
-	Private:PluginInstallStepComplete((theme == 'DARK' and 'Dark' or 'Normal') .. ' Theme')
-end
+	if E:IsAddOnEnabled('Details') then
+		Private.ImportDetails(dark and 'DARK' or 'NORMAL')
+	end
+	if E:IsAddOnEnabled('Cell') then
+		Private.ApplyCellColorTheme(dark and 'DARK' or 'NORMAL')
+	end
 
-function Private.SetDefaultLayout()
-	E.private.MUI.general.layout.dark.color = { r = 0.25098039215686, g = 0.22352941176471, b = 0.22352941176471, a = 1 }
-	E.private.MUI.general.layout.dark.backdrop = { r = 0.83137254901961, g = 0.69803921568627, b = 0.69803921568627, a = 1 }
-	E.private.MUI.general.layout.dark.dead = { r = 1, g = 0.25098039215686, b = 0.25098039215686, a = 1 }
+	UF:Update_AllFrames()
+	Private:PluginInstallStepComplete((dark and 'Dark' or 'Normal') .. ' Theme')
 end
 
 function Private.SetDefaults()
@@ -266,19 +203,40 @@ function Private.SetDefaults()
 	Private.ActionBarsSettings()
 end
 
-function Private.SetActualVersion()
-	local Version = GetAddOnMetadata(addonName, 'Version')
-	E.global.MUI.install_version = Version
-	E.private.MUI.install_version = Version
-	DEFAULT_CHAT_FRAME:AddMessage(format(Private.L['|cffffff00MerfinUI:|r profile version was changed to recent v%s'], Version))
+function Private.SetCombatText(layout)
+	local installed = select(6, GetAddOnInfo('xCT+')) ~= 'MISSING'
+
+	E.private.MUI.pendingCombatText = nil
+
+	if layout == 'Blizzard' then
+		if installed then
+			DisableAddOn('xCT+')
+		end
+
+		return Private.Import_xCT(layout)
+	end
+
+	if not installed then
+		Private:Print(format(Private.L['%s is not installed.'], 'xCT+'))
+		return
+	end
+
+	EnableAddOn('xCT+')
+
+	if IsAddOnLoaded('xCT+') then
+		return Private.Import_xCT(layout)
+	end
+
+	E.private.MUI.pendingCombatText = layout
+	Private:Print(format(Private.L['%s will be set up after a reload.'], 'xCT+'))
+	return true
 end
 
-local fontSizeAdd = {}
+function Private.SetActualVersion()
+	E.private.MUI.install_version = Private.Version
+	DEFAULT_CHAT_FRAME:AddMessage(format(Private.L['|cffffff00MerfinUI:|r profile version was changed to recent v%s'], Private.Version))
+end
+
 function Private.SetFontSize(default)
-	local font = Private.GetProfileFont()
-	local add = fontSizeAdd[font]
-	if add then
-		return default + add
-	end
 	return default
 end

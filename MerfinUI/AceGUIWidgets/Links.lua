@@ -11,7 +11,6 @@ local unpack = unpack
 local widgetType = 'MerfinUILinks'
 local widgetVersion = 1
 local widgetHeight = 392
-local backdropTemplate = BackdropTemplateMixin and 'BackdropTemplate' or nil
 
 local function SetFont(fontString, size)
 	fontString:SetFont(E.media.normFont or STANDARD_TEXT_FONT, size, 'OUTLINE')
@@ -50,7 +49,7 @@ local function ResetHover(button)
 end
 
 local function CreateIconButton(parent, iconPath, title, url)
-	local button = CreateFrame('Button', nil, parent, backdropTemplate)
+	local button = CreateFrame('Button', nil, parent)
 	button:SetSize(46, 46)
 	button:SetBackdrop({
 		bgFile = E.media.blankTex,
@@ -85,7 +84,7 @@ local function CreateIconButton(parent, iconPath, title, url)
 end
 
 local function CreateLinkBox(parent, url)
-	local editBox = CreateFrame('EditBox', nil, parent, backdropTemplate)
+	local editBox = CreateFrame('EditBox', nil, parent)
 	editBox:SetHeight(26)
 	editBox:SetAutoFocus(false)
 	editBox:SetFont(E.media.normFont or STANDARD_TEXT_FONT, 14, 'OUTLINE')
@@ -167,9 +166,7 @@ local function CreateLinkEntry(parent, data)
 		rotation:SetDegrees(-360)
 		rotation:SetDuration(0.75)
 		rotation:SetOrder(1)
-		if rotation.SetSmoothing then
-			rotation:SetSmoothing('OUT')
-		end
+		rotation:SetSmoothing('OUT')
 		frame.rotationAnimation = animation
 
 		local onEnter = button:GetScript('OnEnter')
@@ -262,10 +259,6 @@ function methods:SetText() end
 
 function methods:SetFontObject() end
 
-function methods:SetImage() end
-
-function methods:SetImageSize() end
-
 function methods:OnWidthSet(width)
 	width = max(width or 0, 540)
 	local gap = 28
@@ -346,7 +339,7 @@ function methods:UpdateWeakAurasColor(elapsed)
 	self.weakAuras.icon:SetVertexColor(r, g, b)
 end
 
-local function Constructor(AceGUI, data)
+local function Constructor(data)
 	local frame = CreateFrame('Frame', nil, UIParent)
 	frame:SetHeight(widgetHeight)
 	frame:Hide()
@@ -398,20 +391,11 @@ local function Constructor(AceGUI, data)
 		end
 	end)
 
-	return AceGUI:RegisterAsWidget(widget)
+	return E.Libs.AceGUI:RegisterAsWidget(widget)
 end
 
 function Private.RegisterLinksWidget(data)
-	local AceGUI = LibStub and LibStub('AceGUI-3.0', true)
-	if not AceGUI then
-		return false
-	end
-
-	if (AceGUI:GetWidgetVersion(widgetType) or 0) < widgetVersion then
-		AceGUI:RegisterWidgetType(widgetType, function()
-			return Constructor(AceGUI, data)
-		end, widgetVersion)
-	end
-
-	return true
+	E.Libs.AceGUI:RegisterWidgetType(widgetType, function()
+		return Constructor(data)
+	end, widgetVersion)
 end

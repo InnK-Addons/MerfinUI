@@ -1,20 +1,14 @@
-local addonName, Private = ...
+local _, Private = ...
 local L = Private.L
 
 local E = unpack(ElvUI)
 local UF = E:GetModule('UnitFrames')
 
 local ElvUiFramesVisibility = function(show)
-	E.db.unitframe.units = E.db.unitframe.units or {}
-
 	for _, unit in ipairs({ 'party', 'raid', 'raid40' }) do
-		if E.db.unitframe.units[unit] then
-			E.db.unitframe.units[unit].enable = show
-		end
+		E.db.unitframe.units[unit].enable = show
 	end
 end
-
-local reso
 
 local GetCellLayoutProfile = function(layout)
 	return (layout == 'Healer-H' or layout == 'Healer-V') and 'Healer' or layout
@@ -25,87 +19,53 @@ local GetCellPartyScenario = function(layout)
 end
 
 local GetLayoutName = function(layout, scenario)
-	return string.format('%s: %s || %s', GetCellLayoutProfile(layout), scenario, reso)
+	local resolution = Private.GetProfileResolution() == 'FULL_HD' and 'Full HD' or 'Quad HD'
+	return string.format('%s: %s || %s', GetCellLayoutProfile(layout), scenario, resolution)
 end
 
 function Private.ApplyCellColorTheme(theme)
-	if not E:IsAddOnEnabled('Cell') then
-		Private:Print(string.format(L['You need to enable %s.'], 'Cell'))
+	if not (Cell and Cell.loaded) then
 		return
 	end
 
-	CellDB = CellDB or {}
-	CellDB.layouts = CellDB.layouts or {}
+	local dark = theme ~= 'NORMAL'
+	local appearance = CellDB.appearance
 
-	local ChangeIndicatorNameColor = function(theme)
-		for _, layout in pairs(CellDB.layouts) do
-			if layout.indicators then
-				for i = 1, #layout.indicators do
-					local indicator = layout.indicators[i]
-					if indicator.indicatorName == 'nameText' then
-						indicator.color = theme == 'DARK' and { 'class_color', { 1, 1, 1 } } or { 'custom_color', { 1, 1, 1 } }
-					elseif indicator.indicatorName == 'roleIcon' and type(indicator.roleTexture) == 'table' then
-						indicator.roleTexture = theme == 'DARK'
-						and {
-							'mattui',
-							'Interface\\AddOns\\ElvUI\\Core\\Media\\Textures\\Tank.tga',
-							'Interface\\AddOns\\ElvUI\\Core\\Media\\Textures\\Healer.tga',
-							'Interface\\AddOns\\ElvUI\\Core\\Media\\Textures\\DPS.tga',
-						}
-						or {
-							'blizzard3',
-							'Interface\\AddOns\\ElvUI\\Core\\Media\\Textures\\Tank.tga',
-							'Interface\\AddOns\\ElvUI\\Core\\Media\\Textures\\Healer.tga',
-							'Interface\\AddOns\\ElvUI\\Core\\Media\\Textures\\DPS.tga',
-						}
-					end
-				end
+	appearance.barAlpha = dark and 0.8 or 1
+	appearance.bgAlpha = 0.5
+	appearance.lossAlpha = 0.8
+
+	appearance.barColor[1] = dark and 'custom' or 'class_color'
+	appearance.barColor[2] = dark and { 0.1803921568627451, 0.1607843137254902, 0.1607843137254902 }
+		or { 0.8200000077486038, 0.6794286782569355, 0.6794286782569355 }
+
+	appearance.lossColor[1] = 'custom'
+	appearance.lossColor[2] = dark and { 0.8200000077486038, 0.6794286782569355, 0.6794286782569355 }
+		or { 0.1899999976158142, 0.1574285924106084, 0.1574285924106084 }
+
+	for _, layout in pairs(CellDB.layouts) do
+		for _, indicator in ipairs(layout.indicators or {}) do
+			if indicator.indicatorName == 'nameText' then
+				indicator.color = { dark and 'class_color' or 'custom_color', { 1, 1, 1 } }
+			elseif indicator.indicatorName == 'roleIcon' and type(indicator.roleTexture) == 'table' then
+				indicator.roleTexture = {
+					dark and 'mattui' or 'blizzard3',
+					'Interface\\AddOns\\ElvUI\\Core\\Media\\Textures\\Tank.tga',
+					'Interface\\AddOns\\ElvUI\\Core\\Media\\Textures\\Healer.tga',
+					'Interface\\AddOns\\ElvUI\\Core\\Media\\Textures\\DPS.tga',
+				}
 			end
 		end
 	end
 
-	CellDB.appearance = CellDB.appearance or {}
-	CellDB.appearance.lossColor = CellDB.appearance.lossColor or {}
-	CellDB.appearance.barColor = CellDB.appearance.barColor or {}
+	Cell.Fire('UpdateAppearance', 'color')
 
-	if theme == 'NORMAL' then
-		CellDB.appearance.barAlpha = 1
-		CellDB.appearance.bgAlpha = 0.5
-		CellDB.appearance.lossAlpha = 0.8
-
-		CellDB.appearance.barColor[1] = 'class_color'
-		CellDB.appearance.barColor[2] = { 0.8200000077486038, 0.6794286782569355, 0.6794286782569355 }
-
-		CellDB.appearance.lossColor[1] = 'custom'
-		CellDB.appearance.lossColor[2] = { 0.1899999976158142, 0.1574285924106084, 0.1574285924106084 }
-
-		ChangeIndicatorNameColor('NORMAL')
-	else
-		CellDB.appearance.barAlpha = 0.8
-		CellDB.appearance.bgAlpha = 0.5
-		CellDB.appearance.lossAlpha = 0.8
-
-		CellDB.appearance.barColor[1] = 'custom'
-		CellDB.appearance.barColor[2] = { 0.1803921568627451, 0.1607843137254902, 0.1607843137254902 }
-
-		CellDB.appearance.lossColor[1] = 'custom'
-		CellDB.appearance.lossColor[2] = { 0.8200000077486038, 0.6794286782569355, 0.6794286782569355 }
-
-		-- Changing color of Name
-		ChangeIndicatorNameColor('DARK')
-	end
-
-	if Cell and Cell.loaded then
-		Cell.Fire('UpdateAppearance', 'color')
-		local currentLayout = CellDB.layouts[Cell.vars.currentLayout]
-		if currentLayout and currentLayout.indicators then
-			for _, indicator in ipairs(currentLayout.indicators) do
-				if indicator.indicatorName == 'nameText' then
-					Cell.Fire('UpdateIndicators', Cell.vars.currentLayout, 'nameText', 'color', indicator.color)
-				elseif indicator.indicatorName == 'roleIcon' and type(indicator.roleTexture) == 'table' then
-					Cell.Fire('UpdateIndicators', Cell.vars.currentLayout, 'roleIcon', 'roleTexture', indicator.roleTexture)
-				end
-			end
+	local currentLayout = CellDB.layouts[Cell.vars.currentLayout]
+	for _, indicator in ipairs(currentLayout and currentLayout.indicators or {}) do
+		if indicator.indicatorName == 'nameText' then
+			Cell.Fire('UpdateIndicators', Cell.vars.currentLayout, 'nameText', 'color', indicator.color)
+		elseif indicator.indicatorName == 'roleIcon' and type(indicator.roleTexture) == 'table' then
+			Cell.Fire('UpdateIndicators', Cell.vars.currentLayout, 'roleIcon', 'roleTexture', indicator.roleTexture)
 		end
 	end
 end
@@ -135,13 +95,10 @@ function Private.ApplyRaidFramePowerBar(enabled)
 end
 
 local ImportCell = function(layout)
-	if not E:IsAddOnEnabled('Cell') then
+	if not (Cell and Cell.loaded) then
 		Private:Print(string.format(L['You need to enable %s.'], 'Cell'))
 		return false
 	end
-
-	reso = (Private.GetProfileResolution() == 'QUAD_HD' and 'Quad HD')
-		or (Private.GetProfileResolution() == 'FULL_HD' and 'Full HD')
 
 	local profileString = ''
 
@@ -151,53 +108,27 @@ local ImportCell = function(layout)
 		profileString = '!CELL:335:ALL!T33c4Xr1vAQIg9P2TdylllKLTvuzzJWDJFjzlzSaJs)spSLuRTvB7Wdhvv3D1Qk7svvuv1YwMhjrK4qyNntqdXjKHzcOKzwydB2GGHziecefczGKz2RviGyhimwqiaBEmJ3e25vcZ5CRQR(HE7haM4(dAv9TU3Z5Cp3Z9Cp)N66BXCBvP3NGIGoV8ZRNIpPqK0MCAlxukPqmvvztjnJ2vcQ2FCEtXX6xqjD3QgsMsQkJyQQ1BCvtt1(1wQPDvZCZRDKarIflsNDeULy6HesXNw2upwKUXFZuTwP8YhIFqJ9OLK3uWFADEdXXtPZ3Vq36sQ6sMd6ZxGo5Lu48nCpAQMYs9jAkQvbkubKLoYr41tgLxkzN8k89jOZPvAU3PBEDZb5gYuNxXqwYumUSAIdkKuuB5PnecklKUnbEztrlMRlQT0cjl3Kck8XLD6)CNmPKHMGCaz(ehuwYW0JUm)GQPnngqB1iXe0BIfByDBzJ13a7nDtSTKwwMTTqhBejLKsj4nv1nUNAFeDlYMKlG5GAcdfpTKS5gLugH2Z7qyabzxrtOkRQ7B0eY8gg9s)rtUC5AytHdBUpPKMI(grtqpHGIj0X7(c3YM2EdbsPQyURXckaS0wtxLomiklPiigqbi9WDbFXgdiXqAzgFIhmCxXchDyrQUiaVo5Yyyg3rCXwme2wSvN0qu9qTQRMwRR09hhvzLnGGOuczbSAzgY9vpm(Y8xsQKByS(XK6hgziRENK1SlsnvqwRyCA3X4y6rAPLoAVRW7Yf2bQBhwF7Ai)bdgU7yHdTlAb17Y(p17VLDxqvJ2ABr6jwHTpu4GizdnLYJ2Ex7U9UA1MUwAnxUI2s42BTRD5kdF07oCxHWQ5usGqH9xi1i12uCltBMaYcPmjEhXWK3mTbQOMe74baJK(aLLssrY6gTh6nPkFYkjR6OKkfPkKYd0LQIaOFkMu71s2y84PHjskWGGCrajTgvWgfpLQE)8MTOBvuDnsQY3yjsBaZ6YAEq8RvQqQucjmLgqOxBdeRjfTNkC)AMdgrhnjfTPs9TauHe0QPbuabz4KcYs9lbZhwgljS4Oy98h3qvpUrJ21LHH4N0kPTLTrDdrjb5KzUdJRm35YHoS1KlNo8JGDy4Vyh1HNufa5Q5iRBKUvpKGUvTR9Ah1sZgT9wBlgPzsNmLq8oSgwdAf8hxHA)rcZPNcM7iOB86XBBpODmN((8hnA7rIwREi)D6VvOKaX831U5IgnsR7jmxaSmo99gUT2d2ryU4DhT9W9eRwspCXBlS)oqc0T)o8dJ)ncLrIXrUgUrHH)yTT7UqPPwRsrU0rKG7MR(U6oix9Dhogx0qr3t7HY2QaDgPRDN9NX7PnqE6I2(RHlvgTX60knJIsuxamBa1jXl4kYAG3PSHnH5zhurWWW1iMoLUsFO14wByxWGIRbGzCwA4YPMsGIBJmxvrogMTNaSRCmeXFfWq6ic(QU6J50Yftw3WrvLfO3gPYIaQSiye37q6qXyPJIxGddP1f2vCWK0mTK2wBxbgfsXNq469NmzefJRpS8a7P9RpOQUW13Pqsj(R3UjgxFmELdUjZ(41Ayb0ilVR0Mv)cOzH6UhSnJIZacX3pDrcIOVYl3rzTUr7qawStp)ESR7g1BY07G3ym6ui7L)qkSkRzW2knOzDI2PlQdSzjO1YwDB1ek11kxvrEWWuF)DPAMl5wZAYo69ma5cGRpcu8qLdQ(j1b5yWGIcjoOfr1wAuSewArwcosIJMZWOJbamZzsnyvkbDCHj72Vm8AAdzxV1n9gLxwtKN6tC7a1QQQc6FuQ9lkcjNjpeOG5mqoRB6LCt5qQbCi1sYZMAe((ahKWkUkhKSUX9J)GD9XXF6fAxfvKvN4cBxjo2IwTdwRADJMPv86yB8UiNzwRge1rTQOQommsw3KzQl93Ejjl(y50hRc83Z4c8e1d1Pgls(A)CKskHuYIywmtCrbm4JfboIS86b3xRmCaThWxFKbeY4mumlr9swxGU3xt9Gc)LH2h3urlH49Kuhz7declonIn9gStbUOgI8AcXtiPdlQI9hVz9umQF1WS48ajL(ivb(pzihTCujQkyx6ZpAFYGSOHRcB4JC10f62rdz)ERWQOGRZIrxein9clxCyyYKcVCqigNKQhsXyCCTl)ksWmBGmCK1472j1ugSS9qWY6upYf7cDEBxkPZIxDruN5GDqyBIX6qnORhnJB8Jv8IhfcQdJzbj946OcDJMQBex)CmKTHGiaXBjIDAyA6AFEYNFg6hK7iNEXYskKsqXaw0llJ)tSfDmIdYD6iZvuGmxwOmnnpHMCiC23gkAXKV44O4HIjvEj3LTWvP3zt4wKJWngVS8cwQUKmAsd2lN1rcnCC0aZc(IK7MklO7JkR8rCMQunP7u2XPkJEAO2v6HKme4nadmiyfiWZObtRJ)Qt((KsaRcQkzaJ1dlbtH7XCqW0RvY6W2aejhMUOXfbvani8yqGRJ3NoFsC4CJI8YPiE1tA3GVi5lrfQ3g1u3rj4Slq00QWkSxNONHjo6MjsBkI9dO1cXtNk18vfbGjSQUTJHsCTiuLmknKtR41fjFfCGc8v7BTR91rfeAZ4LCxCXTCbumvJ9)u0IFLNHFT18V8MPFCXafxz(8DmQVUCyooX(YqVsJQd3jZnar5KzCoetvRvyEjklRDTpTZaLa5BagkqqqzMjz3xjR7KXOorfsY2dokAKNttB3VcjTUN10vzzRFXrnlqDFwVqvJol62fe1k9lAqxvJ8BDtAXhWWpnUKA2fnwmX74wSjZT6UX61Gy9HWzntQQQlc)sJ7PZjIJVrXqBsOREOKbbyiqmcgOwvB1u4iKVc57WE8BL8TjFhYJD8pd5BsECYFZX)C5pc)yfmcpzqKASoKlJsOAyrwSxcdM3Li1h5EDwmx3FcQZpWCI36QOGjPqsxzxnR8CSNHzN9lzyaUodqh1w34DA9t2a2JIFj6A9zvMcW6e4K8RyBuCanA9noMfssxGYsw)6GGNNPXKjZCt69MeTmaKzrsfLxPpbCgSF)TaRSWd()2hVzcBp(JGiIzTkOsXJMnMXlbJHI1pnmF2obux9rDB6OIWOg0wUjujR6KtvGyV)WnHsD9nalGaZmbf4fDBlFMDLDxIrrXY4TCxZBKClUV1x19J3O7JFLR9HD7EKV6RDvU)1QUpo)kyk(aU)h4DRyctFPW(GWmtCqoDdn(eG(03QlcxV3bwzDJald1TGEha20ftNzcomx8qiJqplbWjrXtWBygyWA6xWA(zP57pG(ZlZXAz8Gisz213j)buH12bnXDcAI7K6O8lnQjyoCWadIWuT8xswzu0zNXS3ZjpZrC)SVP7h)WUBU)vWS87c(Ft3x574(B9zj)jIKNLJ8dlSJvp5VReA)H617VN8)MqC6alj)oWsY3C3PdiPy3b2b0b2btXuRWXTcBfg))XV9SkXixJB5kLSYayF0scEMv6ELFkhFRLLVOuWc5JTpb(dkOaUFutlN1RqED0TIDF7fFUTLoNIeOiwj5fSeL1nkDzh2wub8ROG9tgy(jyahNEHzBO(5uuygg7KamAfQoQ7x90uuA40ru2RuFsY8kjOIYtZEAkknMJOmQgMmml)9yiLtAatf6bG)53aZVMi5hwcP2a(3tSiw4SXBvm0Y9V)jHqRJKnQnFJaRAlDeWPmVSyG(H2(6dzpj)AwDrdH4K6rqoLyMc)ORUOjtRizAaZ2dQkNUFLfpIbSUFGbrCMCXHElqqYIgPF(dBDFJshgHygbxHUjsmY1q6bMc8ZgdZLIwpwuLXMgxlmSjsQTjYo(fx8tvg5vzar(zegLw1wOzg425WpIIIdBKjbIpTw5yVhCfJEF7h6zwkboYpVeYBwsuQ465KyxPBiwfbeQTGonSVta6ApKFb4L9loeeYVjOOLjVkQO(07FmQIRf78rq(VWrIANTaYE4i7LJSpoYh1g)p5AZMzaY1LPAxphz)CKpghP3CUlxoxZB386v0sqtOYpVKHmeGHwEtqn8MLKr4obghWBt()XLr2QxtW85XFt7HJAOkRAHdnPiuLXOghofaTgiY40cdja(XfXsrcwRhAqoo1ejT2kbq2BgxqQjwAgxZnVNKvCp1(i5GIJU6dA0wTpcRv(FQIgkc5sTwWC9wlys8rUCrYg8bM0yIejBYjbIRcR(MpgzlfMpU6kiDHK6lSgBTWc2wHf0qbPgK0y2Kas2EoxFftnBGGRA9dK2Wuk1GG8FLKRc7v7m)C9HP6YorF0qdWC8r(ieyT)anMtM4iHiHfjTKBY5OPvdZihP9PMhoYUMUmWr298iVBKoYgoeayM0f0(iKWCKUp7AbNfwljoW2eKKUicZV0zrsbnQpAGF5L4kIuEXjtoa5G7Iit6NOqujACzYeHDKIKBiBYEEaKQ6edSovx9mMyhIj0S0KbMUe2yHxCNiFpmuRbPI3mLqgYrGQCJ5KIK1U2zmBlKBgQ7TmBPtHYzAp(Jdv9tKF6TkiZjKpjuLHMAIsi3ku(NAgYic5tNBIqihfcBM8zi3w(j6G8zZplhKBN8FLJ8hr(VvqwmiFUCYDb5pE(bWNmSZsHLN)sHLNFKlKVakfhZkzd0aNYaxVIlDEYQV88eak5pn)0eydhFHKAaYF28Lx)5ZeYFVEZh5p5RWrUhoY9YrgHJ8v5iFnoYFbcMN8xMlSN)7K7d4(9pda1j)pSqKt(6ZxX7bkafoIPEMWEJifZf2DLtpS7QkGf)VYdqfGGezZdI8OU6YdtDXzWuxrEyQjJMV3HhI8Wzalt9JmNGLj)v5HpM8iaMyYFTi5VrK8Otbjm5Br7Cp2SJWfWdpFa1cGL9caNFcxhJ85pq0ULoSGm1dzPwl(Sixz486iF38a3sEs6im1MCEbILmw(A5Vh5PCaNs((2sZtNhwuYpipuNK)2tfeMKNz(JUmhyxKFe5VZc94INkARQY3KTQ8HlsoEbqeTqy51lIW6mdOqYZnlybNd3y)KPf)3Qw18d)h55ZcQiFCFZbBNipKeKx0bJNxVluSmK)pfGSBwzDbyyi)doqxof48lvaqUfeNF5tho)tla32cIZVsoCM8psxX8ew4YitAfh)(3p518r(zIKx)1j)8vxe5nGy(H)8wlM8)LgYo5xwk5xLfY0Bt(1mK)jk8Of9CvE9l3cE0dFXQK)5BhreHFiN8PDGfq(nEi)2cH5auXgdb5))z3qcj)l2qAi)RZkwgY)wwKmK)DoSx9FWHQkS2)Umavi)E0R3TUtafjDRqGqrwZCafPARqINVqrQaR(7tHIe16HvCUnqe2ZraICPx6ceisopAZzeisfvCQbej7Q3zaImZpz4PaezwESVtpqeUP7566aezMFeUVhceH7mdqK5iK4Pfic3Cco4mhqKfeVwyarMbqpZnsKHIBV76EFbGextpGK5G05aePK8bISXno9arQ8dKarMGH5CpuiLn7b2)S5IcbcWpFGip7B6a)Gz6rFmFEU1w7KjJSWpkHQEOrqMje)5r4FLqJ(RK5tWF7OJs)uvAf8xSYUvm4p7pFqi4VIPb)XnDb)9P3VwL5URC32wM3PM2kQRSjCE2dku8CK8ttA68zM(9NbeM7gs8mDaHhkZ(i0jGqAoUplfqO4ChqO4hmZm9fLVF)lA(Mz6lQ83FMzAXtVmtxE5NRNz6sN(mtx(8oZ0vw58z3EnlbewE5NJeq4mT9QGy)WWbxa7JQ37sb98mRU)OzjRUloFJXfpVYQ7swY8jNZNAji)5MLeKpDBhP5mb5Z3TG0mNc65Wn5mMc6Yk70of0ZkRN5uqxE5N2PGEbX5x(0HZfMc6feNFLC48zKuq)ZYbfso7qND(bjqiIuqiIZmiKvKbeY7cBpMkFFm8Jjyk684po3DNXml)tEAbUZyU0l987mMZVZyo)oJ587mMZJ)48BbMtHTaZ7UBgLx89STesUBdM3922pV8PZ2(50AZ3CwDlW8Av9Tl)pi3cmARk7o0)u)5Gu15FoiNhhYz7NdsPL(U5ZbH(Wno)Zb5mmoK5ijONZ9Cq4EV)5GuE5Nt)CqQQQtZNdsfvC(ngZ5F2iVl(SrM9)TMpdiNQOIt3NnYCOJoB(SrMvwpZ4sof4CHiewqC(LpD4CHyXwqC(vYHZNsytkzMF2iLSOUlU(g3XMUcl8j37Fy98r(W5dpzkhEINbrOK)23)8iu(dEekfC439E7w3FQiuoBU19fp3BR7FgcHY0T6(8bHsPv9(fekfFMeHs1vFU(tkPIPhHYQM3iuMPZLRYNViuYn(9ZJq5dep9KP7q3zoXay)8jo7)0tMdFytpCkiY1ttekZbBNrekRAvN2iuMvwpZiuof4CHiuwqC(LpD4CHiuwqC(vYHZNTqOSvBekTMbHYheEakZfcLtADEQ5CWv2KB2J6(e3O7tCtJexQp7J8rp69lHNAQA1oI9fDRA02hrB0B8jVJI(lcGNMuIKVvTdLuYGE6j5jU1P3TNHmuK00emnU4g15tBQQNwHdpJFTorSdWRZgKEEPhiHAsHdFbhrwnbVmBlS7KfpBf3uQ0kjm8yv4a86gzk3MQ7fkYJ9TTo31HkCJEyHpx3w2pE9wy3mB9n0WgyRRHT7C5oAW6YBEdqf34gzXty)MyBPLTSLDek4wTA(wPnV(TKtRUImxEf50EO5Hve07BqKabBjyJn0GfbASa(V96YCz9Bzh5Z)OPveONVwwcH)aHQZZn7Xd2H3KQUuFsk8YOmsvAu9f7oN17c)xlBQvbZSf5XtbfachQCXt9S1JNjyEPsTLQuFdS9Tb24BG16ujFqnbO2Zc)McbsyZbRXKRZHm7NwhPu2vWuuqHwc(rxWmTUI1DUU62)gSVQENR26(ZrGOntqjPNCA6ufBpyn8qTyArsxy91y)UyaSD41XJIUA2aBnuQxJxMANGzzCtWS8dFHvaJjzSBztWRWgxGnfEw3ZYBYkAAQz00M3CFsMIPJVPeQ9VzGlc6kchuDZiR2SPUGWM7N3WuqFZzSun8a0mTHaBnBgMcqnIdf46USm39Y2pyVUtfjz2OcYQ8j3t7R3BnSMQqxZqWeuusgzKipiLsyFM7YAGhOTGWPZINgIBM(wGGn77Jb21xZEdhnw7b93b2vdIhR7141tWWD0rVbJePJqr2xx92tSRPJWWOL9TPmaFhzWQM2KfhAzTo3(Xbornw7tEF2RMD9wNu9nXULnwNnrBXFOW9gzpX6fpW5J1wVDhok(oyaOo05OuMpzswJ093psp8qQe7L5CSTNv4XZYAvzbELnGdW8GUbpzrT5tp7PZoJ0vVThmsx90B4U8hOJWHqtAEzdbpz01zo94ype(sLGLhgaToORPkmlpu5WplXjdxTzu0WbJ5VRw3th(J2BW90tSiD2B7DfcuOXIe1I95X29aSvbpm757xWGnLoWGquH3ynSwNr7SDkagg5056cQEm((2yDBAlSYsX151Z0j7Q9G7oM)wN2(NUq)QdiWINyDq)0mTgBsl(yXuyQfR9RRew1u0FspBFThjlOtgdmfI1E3qNTZi7nCVr93EOE7jCS90DVHchZF7DKFF068fM15q7VP8msqTSe90s3Y6WMfbIenu4O92t7xlAQvN1yuonZMOwogw)n6mxMhCsovZmBQfmshrIsDZUbwR)RUBMsz8qA1s3aZyyHjkaPXHe68b6BhbC6qx(7e)lyzMXQQTi7R3wJgb64DhowVWKdGjyTSSFjFN75s85Efd4Bz(bWyV4DHF(sUy85E870xnbRRjxT18l9sVu1CVtDT18Jwj(zfW9(czU3V(DENFYRnOyBn)JPF(j(CFFJArkTL20LFS77t0wZ)JlDj)t34bRQTMF1F8ZTEpNOyO5xaT5mmaBUVhSqoVcMsgzojXXF75SkQ9mxvb409oL(TAKPwuISY7X)xTU9lT6QEG18L)Ei(1Bj8N4QoEBn)Z2ZEVSF6BhfQEx0Q3wZ)QpwVB5N)oF02A(v6L)c1V3EAR53ALR8w)yV1WqDUU5SopmoaSvmWrFUR8fSR(p9dx1T)4)GsAR5x75EUg)L3DLT18B(IV4N373iIp3)aFqDQhj5TClv)K)X3xBn)gF09P9K)ML3wZpxSEo2edC)(CVHpHVLfcQYjUJ7iQyRF92A(bl9Ix1A(Ya7FJvuXJETE977cF95QgUF(xYsWAR5jF7l(J8f(vn2wZpvpx5l8BV4Nc0OFOl15MN8Kp0ZC)lbU5YPFgJEcNhv4gslyyIqt1nL6xa8hx(yWkcAGFkbC9niU640AA47OqW4r1WJpRJqZkfdtzwOmlfZMWlOtRw7jDFzDmSKra8LYt7kCdDqHbpemXZysR4XAxjvAdiIG4yqF0ktEHvCbL5IE2PtxQNsBKxtWSQJSlgqHxaJMGz1UVHF1emvblL(HhUDfyM3aGl4jyyHIPutBcM1qBPwPgI86c0x0c2NR)hiqCbEZTdG07KH5KhubM5AD2FhbC9ZnEc6RjIuHpmeNQb346cAYdM54NNtBPPGfEZ8tRgyDOTBRhpkM7NVUNjywr5tWuz98YYGIDu8LoKn3pYY8d9pxU8dXjVOvx0IrvQHOKIWb2LlgmDhBJ2BHlAa6RbWwQTuN1p6wxyajHdvBudieibx62ND5GCLqeplwLv7ZyVqfesoME9BV(nQliJNA9All)Z8C80uNMeJPbxLJME4mVzdmGOww6Z6M8gUFId7EYUaDS7F3Ud539NTe3t2jm(5(3DBUpWYCVINDcML4zeENaFUTvRvUQvVUfvft8eXnceNVGjtCdtynt(67iY(ojEKvNZOZE1wEs7xIbuJHmhvQNmtPHesaydKzgMpZRyHOkcdiOpzEnZOjmp8OLevvIzRPehsefJZApAI6X7Zp9L2bwLjy2SRrZCMTtTcbNOVGNDQ9vFrNlygovA8Lra(MLsSjSz1N9RtQ6CGK7pZRcKT1aOcCE1wefLtdHwKKLfhjBX(4OweJfNx351gb5Q1nTEhSOvwNc6PKuYeadINPU452sQvZWYQggwsgmAbomERDQDFfvurGFWh)enwZhFFoxCs66FzFZ4Ca8PyyLVTTZq7uBh0AGWVfBddUHajlxs)dQG(b8KCN4NVGZfzF9gGd2UMeFj8aMSGXl2NAIt0rCNSFvi6juhKzkpT8ggfkTvyru0GHJ2NCgHUIrscZBfD0(fdvFBnWWmkFcmwrRYXhSvBnF8sR(dTTV79t5Kw5zFfm1UcEMdtRPOwzfOh6ay2CRlgjl18bDNSzP0fQLYry1CGU4Bu612VLPOen7xAlpZue9CEfG1ezJ3nZVWtum8kJutgN30uwiQGb9DbgOh9qUaUrPQJOaQoDtFILpk6pngEmTlOFTIK72VNNoqNQM7JRg)b4c0tc92PF3jx9buHc7PB8IE4Qjup4fDsV5(4QV791c(7DZfTFE9dASlrX4Xvnf7v0Zy03Io(vs2nmhyxwo161kYkWU4cGP(oVerOEm(YRGPSF)kywEy4)FC3VWVe(JO777d5((Q2938wC)XtIEliFFOMR0dbe)SVfwOT2dE74PK5hqvp6HG5TIKV5E)4xcH5swbZD(JAmknuoxddooss1yRKC1dBFi13EioZYA51wpuZh9kBCcgnxtWCdW9NGrxmK3AxbZJhdlT4SLcfDBfuXl0l08h73wqPeMuqDVoS0lk3M)BEdSOfLBrF7vIfvsEf9eyrlo3IESvxahaA91kq6(Ko968Qk3tvwTx4L34kygJFkDNXUUPq2X6Va5HWaQIh0ykv8D8wa5sUKuBdvBp0)2u4ZdVKcA(xJwXtKFf5aUFScQOjQFF8bkO070RNNYhoUnvf)aa3((trX)KpA(QuGvp0BnLU0d)Otz45j28ugEEIDoL(3t(ayrljBr2zYcdmIo3EGlOXLfNzz9XSmD60EY9y9BQRhRYAKCVqz0RSkV(LP7ImcuMlN21i5RLTDnUmDgYx16(2)M2msR5ZRjTqxM5D1LhTLkZByUxyzfCvqmmM1lEdryJJXmyieqFRBTHcdeOd8DW4qPK0nmJMwr8)8'					
 	end
 
-	local profileName = 'MerfinUI (' .. Private.ScreenHeight .. ') v' .. Private.Version
-
-	Private.ApplyCellColorTheme('DARK')
-	Cell.ImportProfile(profileString, profileName)
+	if not Cell.ImportProfile(profileString, nil, { clickCastings = true }) then
+		Private:Print(string.format(L['Failed to import the %s profile. Update %s and try again.'], 'Cell', 'Cell'))
+		return false
+	end
 
 	-- Layout Auto Switch
-	CellCharacterDB = CellCharacterDB or {}
-	CellCharacterDB['layoutAutoSwitch'] = {
-		[1] = {
-			['battleground40'] = GetLayoutName(layout, 'Raid40'),
-			['party'] = GetLayoutName(layout, GetCellPartyScenario(layout)),
-			['solo'] = 'hide',
-			['battleground15'] = GetLayoutName(layout, 'Raid10-25'),
-			['raid25'] = GetLayoutName(layout, 'Raid10-25'),
-			['arena'] = GetLayoutName(layout, 'Party'),
-			['raid10'] = GetLayoutName(layout, 'Raid10-25'),
-			['raid_outdoor'] = GetLayoutName(layout, 'Raid40'),
-		},
-		[2] = {
-			['battleground40'] = GetLayoutName(layout, 'Raid40'),
-			['party'] = GetLayoutName(layout, GetCellPartyScenario(layout)),
-			['solo'] = 'hide',
-			['battleground15'] = GetLayoutName(layout, 'Raid10-25'),
-			['raid25'] = GetLayoutName(layout, 'Raid10-25'),
-			['arena'] = GetLayoutName(layout, 'Party'),
-			['raid10'] = GetLayoutName(layout, 'Raid10-25'),
-			['raid_outdoor'] = GetLayoutName(layout, 'Raid40'),
-		},
+	local autoSwitch = {
+		['battleground40'] = GetLayoutName(layout, 'Raid40'),
+		['party'] = GetLayoutName(layout, GetCellPartyScenario(layout)),
+		['solo'] = 'hide',
+		['battleground15'] = GetLayoutName(layout, 'Raid10-25'),
+		['raid25'] = GetLayoutName(layout, 'Raid10-25'),
+		['arena'] = GetLayoutName(layout, 'Party'),
+		['raid10'] = GetLayoutName(layout, 'Raid10-25'),
+		['raid40'] = GetLayoutName(layout, 'Raid40'),
+		['raid_outdoor'] = GetLayoutName(layout, 'Raid40'),
 	}
-	-- trackByName for Class (Major)
-	local layouts = {
-		GetLayoutName('DPS/Tank', 'Raid40'),
-		GetLayoutName('DPS/Tank', 'Party'),
-		GetLayoutName('DPS/Tank', 'Raid10-25'),
-		GetLayoutName('Healer', 'Party'),
-		GetLayoutName('Healer', 'Raid40'),
-		GetLayoutName('Healer', 'Raid10-25'),
-	}
-	for _, layoutz in ipairs(layouts) do
-		if CellDB.layouts[layoutz] then
-			local layoutOpt = CellDB.layouts[layoutz]
-			for _, options in ipairs(layoutOpt.indicators) do
-				if options.name == 'Class (Major)' then
-					options.trackByName = true
-				end
-			end
-		end
+
+	CellCharacterDB['layoutAutoSwitch'] = {}
+	for i = 1, math.max(2, GetNumTalentGroups(false, false) or 2) do
+		CellCharacterDB['layoutAutoSwitch'][i] = CopyTable(autoSwitch)
 	end
 
 	if Cell.funcs and Cell.vars.layoutGroupType then
@@ -207,12 +138,24 @@ local ImportCell = function(layout)
 	return true
 end
 
+local SetAddOnEnabled = function(name, enabled)
+	if select(6, GetAddOnInfo(name)) == 'MISSING' then
+		return
+	end
+
+	if enabled then
+		EnableAddOn(name)
+	else
+		DisableAddOn(name)
+	end
+end
+
 function Private.ApplyRaidFrameAddOnSelection(frames)
 	if frames == 'Cell' then
-		DisableAddOn('Clique')
+		SetAddOnEnabled('Clique', false)
 	elseif frames == 'ElvUI' then
-		DisableAddOn('Cell')
-		EnableAddOn('Clique')
+		SetAddOnEnabled('Cell', false)
+		SetAddOnEnabled('Clique', true)
 	end
 end
 

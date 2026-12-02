@@ -1,4 +1,5 @@
 local _, Private = ...
+local E = unpack(ElvUI)
 
 local CreateFrame = CreateFrame
 local tonumber = tonumber
@@ -20,7 +21,7 @@ local methods = {
 	SetFontObject = function() end,
 }
 
-local function Constructor(AceGUI)
+local function Constructor()
 	local frame = CreateFrame('Frame')
 	local widget = {
 		frame = frame,
@@ -31,23 +32,11 @@ local function Constructor(AceGUI)
 		widget[method] = func
 	end
 
-	return AceGUI:RegisterAsWidget(widget)
+	return E.Libs.AceGUI:RegisterAsWidget(widget)
 end
 
 function Private.RegisterSpacerWidget()
-	local AceGUI = LibStub and LibStub('AceGUI-3.0', true)
-
-	if not AceGUI then
-		return false
-	end
-
-	if (AceGUI:GetWidgetVersion(widgetType) or 0) < widgetVersion then
-		AceGUI:RegisterWidgetType(widgetType, function()
-			return Constructor(AceGUI)
-		end, widgetVersion)
-	end
-
-	return true
+	E.Libs.AceGUI:RegisterWidgetType(widgetType, Constructor, widgetVersion)
 end
 
 function Private.AceGUISpacer(order, height)

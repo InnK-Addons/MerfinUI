@@ -8,7 +8,6 @@ local optionsFrameWidth = 1150
 local optionsFrameHeight = 800
 local optionsFrameHorizontalMargin = 50
 local optionsFrameVerticalMargin = 50
-local optionsFrameResizeHooked
 local linksMediaPath = 'Interface\\AddOns\\' .. addonName .. '\\Media\\Icons\\Links\\'
 local linksWidgetData = {
 	socials = {
@@ -70,60 +69,59 @@ local linksWidgetData = {
 }
 
 local function ensureOptionsFrameSize(rootFrame)
-	local frame = rootFrame and rootFrame.frame
-	local uiParent = E.UIParent or UIParent
-
-	if not frame or not uiParent then
-		return
-	end
-
-	local uiWidth, uiHeight = uiParent:GetWidth(), uiParent:GetHeight()
-	local currentWidth, currentHeight = frame:GetWidth(), frame:GetHeight()
+	local frame = rootFrame.frame
+	local uiWidth, uiHeight = E.UIParent:GetSize()
+	local currentWidth, currentHeight = frame:GetSize()
 	local targetWidth = math.min(optionsFrameWidth, uiWidth - (optionsFrameHorizontalMargin * 2))
 	local targetHeight = math.min(optionsFrameHeight, uiHeight - (optionsFrameVerticalMargin * 2))
-	local newWidth = math.max(currentWidth or 0, targetWidth)
-	local newHeight = math.max(currentHeight or 0, targetHeight)
+	local newWidth = math.max(currentWidth, targetWidth)
+	local newHeight = math.max(currentHeight, targetHeight)
 
 	if newWidth == currentWidth and newHeight == currentHeight then
 		return
 	end
 
-	if rootFrame.status and rootFrame.ApplyStatus then
-		rootFrame.status.width = newWidth
-		rootFrame.status.height = newHeight
-		rootFrame:ApplyStatus()
-	else
-		rootFrame:SetWidth(newWidth)
-		rootFrame:SetHeight(newHeight)
-	end
+	rootFrame.status.width = newWidth
+	rootFrame.status.height = newHeight
+	rootFrame:ApplyStatus()
 end
 
-local function hookOptionsFrameResize()
-	if optionsFrameResizeHooked then
-		return
+local function playerTextsMissing()
+	local customTexts = E.db.unitframe.units.player.customTexts
+	return not (customTexts and customTexts.UnitHealthNew)
+end
+
+local function setPlayerTextStyle(modern)
+	local customTexts = E.db.unitframe.units.player.customTexts
+
+	customTexts.UnitHealth.enable = not modern
+	customTexts.UnitHealthNew.enable = modern
+	customTexts.UnitName.enable = modern
+	customTexts.UnitPower.enable = modern
+	E:UpdateAll(true)
+end
+
+local function setCombatText(layout)
+	if Private.SetCombatText(layout) then
+		E:StaticPopup_Show('MUI_RELOAD')
 	end
-
-	hooksecurefunc(
-		E.Libs.AceConfigDialog,
-		'FeedGroup',
-		function(aceConfigDialog, appName, options, container, rootFrame, path)
-			if appName == 'ElvUI' and path and path[1] == 'MUI' then
-				ensureOptionsFrameSize(rootFrame)
-			end
-		end
-	)
-
-	optionsFrameResizeHooked = true
 end
 
 function Private.OptionsTable()
 	E.Options.name = stformat('%s + %s v%s', E.Options.name, Private.Name, Private.Version)
 
-	hookOptionsFrameResize()
+	hooksecurefunc(
+		E.Libs.AceConfigDialog,
+		'FeedGroup',
+		function(aceConfigDialog, appName, options, container, rootFrame, path)
+			if appName == 'ElvUI' and path[1] == 'MUI' then
+				ensureOptionsFrameSize(rootFrame)
+			end
+		end
+	)
 	Private.RegisterSpacerWidget()
 
 	-- Main Options
-	E.Options.childGroups = 'ElvUI_HiddenTree'
 	Private.Options = ACH:Group(Private.Name, nil, 20, 'MerfinUI_InnerTree')
 
 	-- Install Section
@@ -141,11 +139,7 @@ function Private.OptionsTable()
 	Private.Options.args.installPadding = Private.AceGUISpacer(3, 0)
 
 	-- General
-	Private.Options.args.settings = ACH:Group(L['General'], nil, 4, nil, function(info)
-		return E.private.MUI.general.profileSettings[info[#info]]
-	end, function(info, value)
-		E.private.MUI.general.profileSettings[info[#info]] = value
-	end)
+	Private.Options.args.settings = ACH:Group(L['General'], nil, 4)
 	local settings = Private.Options.args.settings.args
 	settings.media = ACH:Group('', nil, 1, nil, function(info)
 		return E.private.MUI.general.profileSettings.media[info[#info]]
@@ -218,12 +212,7 @@ function Private.OptionsTable()
 
 	-- Nameplates (Health Indicators)
 	Private.Options.args.nameplates = ACH:Group(L['Nameplates'], nil, 5)
-	Private.Options.args.nameplates.args.content = ACH:Group(L['Nameplates'], nil, 1, nil, function(info)
-		return E.private.MUI.general.profileSettings.nameplates[info[#info]]
-	end, function(info, value)
-		E.private.MUI.general.profileSettings.nameplates[info[#info]] = value
-		Private.ApplyNameplateStyle()
-	end)
+	Private.Options.args.nameplates.args.content = ACH:Group(L['Nameplates'], nil, 1)
 	Private.Options.args.nameplates.args.content.inline = true
 	Private.Options.args.nameplates.args.content.args.desc = ACH:Description(
 		L['Choose the design of the nameplates above the heads of units.'],
@@ -274,21 +263,11 @@ function Private.OptionsTable()
 	unitFrames.unitFrames = ACH:Group(L['Unit Frames'], nil, 1)
 	unitFrames.unitFrames.inline = true
 	unitFrames.unitFrames.args.old = ACH:Execute(L['Classic'], L['Enable the classic unit frames text style.'], 1, function()
-		local customTexts = E.db.unitframe.units.player.customTexts
-		customTexts.UnitHealth.enable = true
-		customTexts.UnitHealthNew.enable = false
-		customTexts.UnitName.enable = false
-		customTexts.UnitPower.enable = false
-		E:UpdateAll(true)
-	end)
+		setPlayerTextStyle(false)
+	end, nil, nil, nil, nil, nil, playerTextsMissing)
 	unitFrames.unitFrames.args.new = ACH:Execute(L['Modern'], L['Enable the modern unit frames text style.'], 2, function()
-		local customTexts = E.db.unitframe.units.player.customTexts
-		customTexts.UnitHealthNew.enable = true
-		customTexts.UnitName.enable = true
-		customTexts.UnitPower.enable = true
-		customTexts.UnitHealth.enable = false
-		E:UpdateAll(true)
-	end)
+		setPlayerTextStyle(true)
+	end, nil, nil, nil, nil, nil, playerTextsMissing)
 	unitFrames.unitFrames.args.powerBar = ACH:Toggle(
 		L['Show Resource Bar'],
 		L['Show the player resource (power) bar.'],
@@ -465,22 +444,13 @@ function Private.OptionsTable()
 		ACH:Description(L['Choose Blizzard default combat text or xCT profiles for more compact and customizable numbers.'], 1, 'medium')
 	profileImports.combatText.args.spacer1 = ACH:Spacer(2, 'full')
 	profileImports.combatText.args.blizzard = ACH:Execute('Blizzard', nil, 3, function()
-		if Private.Import_xCT('Blizzard') then
-			DisableAddOn('xCT+')
-			E:StaticPopup_Show('MUI_RELOAD')
-		end
+		setCombatText('Blizzard')
 	end)
 	profileImports.combatText.args.xctDpsTank = ACH:Execute('xCT+ DPS/Tank', nil, 4, function()
-		if Private.Import_xCT('DPS/Tank') then
-			EnableAddOn('xCT+')
-			E:StaticPopup_Show('MUI_RELOAD')
-		end
+		setCombatText('DPS/Tank')
 	end)
 	profileImports.combatText.args.xctHealer = ACH:Execute('xCT+ Healer', nil, 5, function()
-		if Private.Import_xCT('Healer') then
-			EnableAddOn('xCT+')
-			E:StaticPopup_Show('MUI_RELOAD')
-		end
+		setCombatText('Healer')
 	end)
 
 	-- Links

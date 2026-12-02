@@ -3,19 +3,11 @@
 ## Author: Merfin
 ## Version: 7.78.21
 ## X-Website: discord.gg/merfin
-## X-Flavor: Wrath
 ## Notes: Contains User Interface layouts from Merfin
 ## Notes-ruRU: Содержит макеты пользовательского интерфейса от Merfin
-## Category: User Interface
-## Category-ruRU: Интерфейс пользователя
-## IconTexture: Interface\AddOns\MerfinUI\Media\Icons\logo_wotlk
 ## OptionalDeps: MerfinPlus
-## DefaultState: Enabled
-## LoadOnDemand: 0
 ## Dependencies: ElvUI
-## AllowLoadGameType: wrath
 
-Libs\libsLoad.xml
 Locales\enUS.lua
 Locales\ruRU.lua
 MerfinUI.lua

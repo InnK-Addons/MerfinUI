@@ -1,8 +1,7 @@
-local addonName, Private = ...
-local E, L, V, P, G = unpack(ElvUI)
+local _, Private = ...
 local SetCVar = SetCVar
 
-local BASpammerDB = function()
+local function SetupBASpammer()
 	if not IsAddOnLoaded('BASpammer') then
 		return
 	end
@@ -10,7 +9,7 @@ local BASpammerDB = function()
 	BASpammer:SetPoint('TOPLEFT', 'UIParent', 'TOPLEFT', 0, -15)
 end
 
-local BugSackDB = function()
+local function SetupBugSack()
 	if not IsAddOnLoaded('BugSack') then
 		return
 	end
@@ -18,7 +17,7 @@ local BugSackDB = function()
 	BugSackDB['soundMedia'] = 'None'
 end
 
-local PallyPowerDB = function()
+local function SetupPallyPower()
 	if not IsAddOnLoaded('PallyPower') then
 		return
 	end
@@ -64,7 +63,11 @@ local PallyPowerDB = function()
 	end
 end
 
-local LoadMerfinPlusDB = function()
+local function SetupMerfinPlus()
+	if not IsAddOnLoaded('MerfinPlus') then
+		return
+	end
+
 	MerfinPlusSaved = MerfinPlusSaved or {}
 
 	MerfinPlusSaved['profiles'] = MerfinPlusSaved['profiles'] or {}
@@ -88,7 +91,6 @@ function Private.Set_CVars()
 		['cameraDistanceMax'] = 50,
 		['cameraPitchMoveSpeed'] = 70,
 		['cameraYawMoveSpeed'] = 160,
-		['CombatLogPeriodicSpells'] = 0,
 		['chatStyle'] = 'classic',
 		['scriptErrors'] = 1,
 		['showTutorials'] = 0,
@@ -117,10 +119,10 @@ function Private.Set_CVars()
 		SetCVar(CVar, variable)
 	end
 
-	BugSackDB()
-	PallyPowerDB()
-	BASpammerDB()
-	LoadMerfinPlusDB()
+	SetupBugSack()
+	SetupPallyPower()
+	SetupBASpammer()
+	SetupMerfinPlus()
 
 	Private:PluginInstallStepComplete('Account Settings')
 end

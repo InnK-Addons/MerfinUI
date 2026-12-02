@@ -1,8 +1,6 @@
-local addonName, Private = ...
+local _, Private = ...
 local E = unpack(ElvUI)
 local L = Private.L
-
-local profileName = string.format('%s - %s', UnitName('player'), GetRealmName('player'))
 
 function Private.LoadPlugins()
 	local plugins = {

@@ -1,9 +1,7 @@
-local addonName, Private = ...
-local profileName = Private.MerfinProfileName
+local _, Private = ...
 local L = Private.L
 
 function Private.ImportDBM(layout)
-
 	if not IsAddOnLoaded('DBM-Core') then
 		Private:Print(string.format(L['You need to enable %s.'], 'DBM-Core'))
 		return
@@ -24,7 +22,6 @@ function Private.ImportDBM(layout)
 		['AlwaysPlayVoice'] = false,
 		['ShowSWarningsInChat'] = true,
 		['SpamSpecRoledefensive'] = false,
-		['InfoFrameX'] = -314.9888610839844,
 		['SpamSpecRolestack'] = false,
 		['DontRestoreIcons'] = false,
 		['ArrowPoint'] = 'TOP',
@@ -38,7 +35,7 @@ function Private.ImportDBM(layout)
 		['SpecialWarningFlash1'] = true,
 		['SpecialWarningFlashAlph3'] = 0.4,
 		['SpecialWarningSound2'] = 'Sound\\Creature\\AlgalonTheObserver\\UR_Algalon_BHole01.wav',
-		['InfoFramePoint'] = 'RIGHT',
+		['InfoFramePoint'] = 'LEFT',
 		['WarningFont'] = Private.GetMediaPath('font', Private.GetProfileFont()),
 		['SpamSpecRoleswitch'] = false,
 		['SpecialWarningFlashCol2'] = {
@@ -88,7 +85,6 @@ function Private.ImportDBM(layout)
 		['InfoFrameFontStyle'] = 'None',
 		['WarningFontStyle'] = 'OUTLINE',
 		['VPReplacesSA1'] = true,
-		['InfoFrameY'] = 191.8703308105469,
 		['SpecialWarningSound'] = 'Sound\\Spells\\PVPFlagTaken.wav',
 		['WarningIconRight'] = true,
 		['UseSoundChannel'] = 'Master',
@@ -374,98 +370,36 @@ function Private.ImportDBM(layout)
 			['HugeBarXOffset'] = 0,
 			['Skin'] = 'DBM',
 			['ClickThrough'] = false,
+			['Width'] = 170,
+			['Height'] = 20,
+			['HugeWidth'] = 190,
+			['HugeHeight'] = 20,
+			['FontSize'] = Private.SetFontSize(13),
+			['TimerPoint'] = 'RIGHT',
 		},
 	}
 
-	if Private.GetProfileResolution() == 'QUAD_HD' then
-		DBT_AllPersistentOptions[profileName].DBM.Width = 170
-		DBT_AllPersistentOptions[profileName].DBM.Height = 20
+	local options = DBM_AllSavedOptions[profileName]
+	local bars = DBT_AllPersistentOptions[profileName].DBM
+	local healer = layout == 'Healer'
 
-		DBT_AllPersistentOptions[profileName].DBM.HugeWidth = 190
-		DBT_AllPersistentOptions[profileName].DBM.HugeHeight = 20
-		DBT_AllPersistentOptions[profileName].DBM.HugeScale = 1
+	if Private.GetProfileResolution() == 'FULL_HD' then
+		options.RangeFrameX, options.RangeFrameY = 289, 35
+		options.InfoFrameX, options.InfoFrameY = 241, 239
+		options.RangeFrameRadarX, options.RangeFrameRadarY = healer and -310 or 438, healer and -85 or -84
+		options.RangeFrameRadarPoint = healer and 'CENTER' or 'LEFT'
 
-		DBT_AllPersistentOptions[profileName].DBM.FontSize = Private.SetFontSize(13)
+		bars.HugeTimerPoint = 'RIGHT'
+		bars.TimerX, bars.TimerY = healer and -383 or -480, -135
+		bars.HugeTimerX, bars.HugeTimerY = healer and -594 or -691, -135
+	else
+		options.RangeFrameX, options.RangeFrameY = 325, -37
+		options.InfoFrameX, options.InfoFrameY = 309, 299
+		options.RangeFrameRadarX, options.RangeFrameRadarY = -386, -162
 
-		DBM_AllSavedOptions[profileName].RangeFrameX = 325
-		DBM_AllSavedOptions[profileName].RangeFrameY = -37
-
-		DBM_AllSavedOptions[profileName].InfoFrameX = 309
-		DBM_AllSavedOptions[profileName].InfoFrameY = 299
-		DBM_AllSavedOptions[profileName].InfoFramePoint = 'LEFT'
-
-		if layout == 'DPS/Tank' then
-			DBT_AllPersistentOptions[profileName].DBM.HugeTimerPoint = 'CENTER'
-			DBT_AllPersistentOptions[profileName].DBM.TimerPoint = 'RIGHT'
-
-			DBT_AllPersistentOptions[profileName].DBM.TimerX = -761
-			DBT_AllPersistentOptions[profileName].DBM.TimerY = -192
-
-			DBT_AllPersistentOptions[profileName].DBM.HugeTimerX = 309
-			DBT_AllPersistentOptions[profileName].DBM.HugeTimerY = -192
-
-			DBM_AllSavedOptions[profileName].RangeFrameRadarX = -386
-			DBM_AllSavedOptions[profileName].RangeFrameRadarY = -162
-			DBM_AllSavedOptions[profileName].RangeFrameRadarPoint = 'CENTER'
-		elseif layout == 'Healer' then
-			DBT_AllPersistentOptions[profileName].DBM.HugeTimerPoint = 'CENTER'
-			DBT_AllPersistentOptions[profileName].DBM.TimerPoint = 'RIGHT'
-
-			DBT_AllPersistentOptions[profileName].DBM.TimerX = -600
-			DBT_AllPersistentOptions[profileName].DBM.TimerY = -227
-
-			DBT_AllPersistentOptions[profileName].DBM.HugeTimerX = 465
-			DBT_AllPersistentOptions[profileName].DBM.HugeTimerY = -227
-
-			DBM_AllSavedOptions[profileName].RangeFrameRadarX = -386
-			DBM_AllSavedOptions[profileName].RangeFrameRadarY = -162
-			DBM_AllSavedOptions[profileName].RangeFrameRadarPoint = 'CENTER'
-		end
-	elseif Private.GetProfileResolution() == 'FULL_HD' then
-
-		DBT_AllPersistentOptions[profileName].DBM.Width = 170
-		DBT_AllPersistentOptions[profileName].DBM.Height = 20
-
-		DBT_AllPersistentOptions[profileName].DBM.HugeWidth = 190
-		DBT_AllPersistentOptions[profileName].DBM.HugeHeight = 20
-		DBT_AllPersistentOptions[profileName].DBM.HugeScale = 1
-
-		DBT_AllPersistentOptions[profileName].DBM.FontSize = Private.SetFontSize(13)
-
-		DBM_AllSavedOptions[profileName].RangeFrameX = 289
-		DBM_AllSavedOptions[profileName].RangeFrameY = 35
-
-		DBM_AllSavedOptions[profileName].InfoFrameX = 241
-		DBM_AllSavedOptions[profileName].InfoFrameY = 239
-		DBM_AllSavedOptions[profileName].InfoFramePoint = 'LEFT'
-
-		if layout == 'DPS/Tank' then
-			DBT_AllPersistentOptions[profileName].DBM.HugeTimerPoint = 'RIGHT'
-			DBT_AllPersistentOptions[profileName].DBM.TimerPoint = 'RIGHT'
-
-			DBT_AllPersistentOptions[profileName].DBM.TimerX = -480
-			DBT_AllPersistentOptions[profileName].DBM.TimerY = -135
-
-			DBT_AllPersistentOptions[profileName].DBM.HugeTimerX = -691
-			DBT_AllPersistentOptions[profileName].DBM.HugeTimerY = -135
-
-			DBM_AllSavedOptions[profileName].RangeFrameRadarX = 438
-			DBM_AllSavedOptions[profileName].RangeFrameRadarY = -84
-			DBM_AllSavedOptions[profileName].RangeFrameRadarPoint = 'LEFT'
-		elseif layout == 'Healer' then
-			DBT_AllPersistentOptions[profileName].DBM.HugeTimerPoint = 'RIGHT'
-			DBT_AllPersistentOptions[profileName].DBM.TimerPoint = 'RIGHT'
-
-			DBT_AllPersistentOptions[profileName].DBM.TimerX = -383
-			DBT_AllPersistentOptions[profileName].DBM.TimerY = -135
-
-			DBT_AllPersistentOptions[profileName].DBM.HugeTimerX = -594
-			DBT_AllPersistentOptions[profileName].DBM.HugeTimerY = -135
-
-			DBM_AllSavedOptions[profileName].RangeFrameRadarX = -310
-			DBM_AllSavedOptions[profileName].RangeFrameRadarY = -85
-			DBM_AllSavedOptions[profileName].RangeFrameRadarPoint = 'CENTER'
-		end
+		bars.HugeTimerPoint = 'CENTER'
+		bars.TimerX, bars.TimerY = healer and -600 or -761, healer and -227 or -192
+		bars.HugeTimerX, bars.HugeTimerY = healer and 465 or 309, healer and -227 or -192
 	end
 
 	DBM_UsedProfile = profileName
