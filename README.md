@@ -6,7 +6,7 @@
 
 
 Аддоны для работы MerfinUI<br/><br/>
-[ElvUI](https://github.com/Accidev-Addons/ElvUI-for-Sirus)<br/>
+[ElvUI](https://github.com/InnK-Addons/ElvUI-for-Sirus)<br/>
 [ElvUI_AddOnSkins](https://github.com/fxpw/ElvUI_AddOnSkins)<br/>
 [WeakAuras](https://github.com/fxpw/WeakAuras-Sirus.su)<br/>
-[Details](https://github.com/Accidev-Addons/Details_Sirus)<br/>
+[Details](https://github.com/InnK-Addons/Details_Sirus)<br/>
