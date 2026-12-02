@@ -10,7 +10,6 @@ local specs = {
     DRUID = {
         102, -- Balance
         103, -- Feral
-        104, -- Guardian
         105, -- Restoration
     },
 
@@ -63,22 +62,21 @@ local specs = {
     },
 }
 
+local classSpecs = specs[class] or {}
+
 Merfin.GetPlayerSpecs = function()
     local activeGroup = GetActiveTalentGroup()
     local activeSpec, inactiveSpec
 
     for group = 1, 2 do
         local maxPoints = -1
-        local maxIndex
         local maxSpecID
 
         for tab = 1, 3 do
-            local specID = specs[class][tab]
             local _, _, pointsSpent = GetTalentTabInfo(tab, false, false, group)
             if pointsSpent and pointsSpent > maxPoints then
                 maxPoints = pointsSpent
-                maxIndex = tab
-                maxSpecID = specID
+                maxSpecID = classSpecs[tab]
             end
         end
 

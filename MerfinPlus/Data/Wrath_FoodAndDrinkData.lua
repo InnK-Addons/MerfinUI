@@ -1,6 +1,3 @@
-_G.Merfin = _G.Merfin or {}
-local Merfin = _G.Merfin
-
 local drink = {
   45932, -- Black Jelly (38400 mana, 45000 health)
   21215, -- Graccu's Mince Meat Fruitcake (22500 mana, 45000 health)

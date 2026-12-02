@@ -5,57 +5,16 @@ local select = select
 local GetSpellInfo = GetSpellInfo
 local UnitCastingInfo = UnitCastingInfo
 local UnitChannelInfo = UnitChannelInfo
-local UnitAura = UnitAura
+local UnitDebuff = UnitDebuff
 
 local myClass = select(2, UnitClass("player"))
-local reso = ({ GetScreenResolutions() })[GetCurrentResolution()]
-local w, h = strsplit("x", reso)
-local screenWidth, screenHeight = tonumber(w), tonumber(h)
-local resolution = screenWidth >= 2560 and "QUAD_HD" or "FULL_HD"
+local reso = ({ GetScreenResolutions() })[GetCurrentResolution()] or GetCVar("gxResolution") or ""
+local resolution = (tonumber(strmatch(reso, "^%d+")) or 0) >= 2560 and "QUAD_HD" or "FULL_HD"
 
 Merfin.myClass = myClass
 
-local WA_GetUnitAura = function(unit, spell, filter)
-  if filter and not filter:upper():find("FUL") then
-    filter = filter .. "|HELPFUL"
-  end
-  for i = 1, 255 do
-    local name, _, _, _, _, _, _, _, _, _, spellId = UnitAura(unit, i, filter)
-    if not name then
-      return
-    end
-    if spell == spellId or spell == name then
-      return UnitAura(unit, i, filter)
-    end
-  end
-end
-
-local WA_GetUnitBuff = function(unit, spell, filter)
-  filter = filter and filter .. "|HELPFUL" or "HELPFUL"
-  return WA_GetUnitAura(unit, spell, filter)
-end
-
-local WA_GetUnitDebuff = function(unit, spell, filter)
-  filter = filter and filter .. "|HARMFUL" or "HARMFUL"
-  return WA_GetUnitAura(unit, spell, filter)
-end
-
-local function GetProfileResolution()
-  return resolution
-end
-
 Merfin.Round = function(number, decimals)
   return (("%%.%df"):format(decimals)):format(number)
-end
-
-Merfin.GetIconCropped = function(iconPath, iconSize, fullIconPath)
-  local cropped
-  if fullIconPath then
-    cropped = "|T" .. fullIconPath .. ":" .. iconSize .. ":" .. iconSize .. ":0:0:64:64:4:60:4:60|t"
-  else
-    cropped = "|TInterface\\Icons\\" .. iconPath .. ":" .. iconSize .. ":" .. iconSize .. ":0:0:64:64:4:60:4:60|t"
-  end
-  return cropped
 end
 
 Merfin.GetShortColoredName = function(name, class, len)
@@ -75,7 +34,7 @@ Merfin.SetButtonTemplate = function(aura_env, buttonName, type, context)
   if not aura_env then
     return
   end
-  if UnitAffectingCombat("player") then
+  if InCombatLockdown() then
     return
   end
 
@@ -105,7 +64,7 @@ Merfin.DropdownMenuState = function(aura_env, buttonEvent, a, e)
     aura_env.optionsClosed = curTime
   elseif aura_env.optionsClosed and (curTime - aura_env.optionsClosed > 0.1) then
     if e == buttonEvent then
-      if curTime - aura_env.last < 0.5 then
+      if curTime - (aura_env.last or 0) < 0.5 then
         return
       end
       aura_env.last = curTime
@@ -184,7 +143,7 @@ Merfin.GridDown = function(newPositions, activeRegions, spacing, sizes, maxIcons
 end
 
 Merfin.GridUp = function(newPositions, activeRegions, spacing, maxIconsPerRow, iconSize, maxIcons)
-  local iconSize = (GetProfileResolution() == "QUAD_HD" and iconSize[2]) or iconSize[1]
+  local iconSize = (resolution == "QUAD_HD" and iconSize[2]) or iconSize[1]
 
   local totalIcons = math.min(#activeRegions, maxIcons)
 
@@ -214,24 +173,21 @@ Merfin.GridUp = function(newPositions, activeRegions, spacing, maxIconsPerRow, i
 end
 
 --- Anticlip Check
-local channelMain = {
-  ["WARLOCK"] = select(1, GetSpellInfo(47855)),
-  ["PRIEST"] = select(1, GetSpellInfo(48156)),
-}
-
-local channelSpell = channelMain[myClass]
+local drainSoul = myClass == "WARLOCK" and GetSpellInfo(47855)
 
 local IsSafeToCast = function(unitId, debuffs, isCast)
   if not UnitExists(unitId) then
     return
   end
 
-  local debuffName, dur, expTime
+  local debuffName, expTime
   for _, spellId in ipairs(debuffs) do
     local spellName = GetSpellInfo(spellId)
-    debuffName, _, _, _, _, dur, expTime = WA_GetUnitDebuff(unitId, spellName, "PLAYER|HARMFUL")
-    if debuffName then
-      break
+    if spellName then
+      debuffName, _, _, _, _, _, expTime = UnitDebuff(unitId, spellName, nil, "PLAYER")
+      if debuffName then
+        break
+      end
     end
   end
 
@@ -242,9 +198,9 @@ local IsSafeToCast = function(unitId, debuffs, isCast)
   local remDebuffTime = expTime - GetTime()
 
   -- Cast Time of given Spell if is Cast
-  local castTime = isCast and select(7, GetSpellInfo(debuffName)) / 1000 or 0
+  local castTime = isCast and (select(7, GetSpellInfo(debuffName)) or 0) / 1000 or 0
 
-  local isCasting, _, _, _, _, endTimeMS = UnitCastingInfo("player")
+  local isCasting, _, _, _, startTimeMS, endTimeMS = UnitCastingInfo("player")
 
   if isCasting then
     -- Cast Time Remaining
@@ -258,7 +214,7 @@ local IsSafeToCast = function(unitId, debuffs, isCast)
     local remCastTime = (endTimeMS / 1000) - GetTime()
 
     -- We prefer to calculate the time til next Drain Soul tick on Warlocks
-    if isCasting == channelSpell and myClass == "WARLOCK" then
+    if isCasting == drainSoul then
       local totalChannelTime = (endTimeMS - startTimeMS) / 1000
       local tilNextTick = remCastTime % (totalChannelTime / 5)
       return (tilNextTick + castTime) > remDebuffTime

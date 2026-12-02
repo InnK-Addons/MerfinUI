@@ -37,9 +37,6 @@ function MerfinPlus:RegisterFonts()
   RegisterFont("SFUIDisplayCondensed-Semibold", "SFUIDisplayCondensed-Semibold.ttf", WEST + RU)
   RegisterFont("PT Sans Narrow", "PTSansNarrow.ttf", WEST + RU)
   RegisterFont("PT Sans Narrow Bold", "PTSansNarrow-Bold.ttf", WEST + RU)
-
-  -- Chinese-capable
-  RegisterFont("CN Merged (SF-Yahee)", "CN Merged (SF-Yahee).ttf", WEST + ZHCN + ZHTW)
 end
 
 ---- SOUND
@@ -262,11 +259,6 @@ LSM:Register(
   "sound",
   SetMediaName("Choking Bomb Soon"),
   [[Interface\AddOns\MerfinPlus\Media\sound\Raids\IcecrownCitadel\PP\ChokingBombSoon.mp3]]
-)
-LSM:Register(
-  "sound",
-  SetMediaName("MalleableGoo"),
-  [[Interface\AddOns\MerfinPlus\Media\sound\Raids\IcecrownCitadel\PP\MalleableGoo.mp3]]
 )
 LSM:Register("sound", SetMediaName("Red"), [[Interface\AddOns\MerfinPlus\Media\sound\Raids\IcecrownCitadel\PP\Red.mp3]])
 LSM:Register(
