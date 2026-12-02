@@ -599,7 +599,7 @@ db.tooltip = function()
 	E.db.tooltip.healthBar.text = false
 	E.db.tooltip.cursorAnchor = false
 	E.db.tooltip.healthBar.height = 2
-	E.db.tooltip.healthBar.statusPosition = 'Disabled'
+	E.db.tooltip.healthBar.statusPosition = 'DISABLED'
 
 	if Private.GetProfileResolution() == 'QUAD_HD' then
 		E.db.tooltip.headerFontSize = 14
