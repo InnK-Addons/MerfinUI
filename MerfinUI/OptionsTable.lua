@@ -16,7 +16,7 @@ local linksWidgetData = {
 			{
 				name = 'Discord',
 				icon = linksMediaPath .. 'discord',
-				url = 'https://discord.gg/merfin',
+				url = 'https://discord.gg/innk',
 			},
 			{
 				name = 'Patreon',
@@ -42,14 +42,6 @@ local linksWidgetData = {
 	addons = {
 		heading = Private.L['AddOns'],
 		links = {
-			{
-				name = 'MerfinUI',
-				badge = Private.L['SUB CONTENT'],
-				icon = linksMediaPath .. 'merfinui',
-				url = 'https://discord.gg/merfin',
-				spinOnHover = true,
-				spinInterval = 0.7,
-			},
 			{
 				name = 'MerfinPlus',
 				icon = linksMediaPath .. 'merfinui',

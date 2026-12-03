@@ -2,7 +2,7 @@
 ## Title: MerfinPlus
 ## Author: Merfin
 ## Version: 2.81
-## X-Website: discord.gg/merfin
+## X-Website: discord.gg/innk
 ## X-Flavor: Wrath
 ## Notes: Inserts Merfin media into LibSharedMedia's storage.
 ## Notes-ruRU: Добавляет медиафайлы Merfin в библиотеку LibSharedMedia.
