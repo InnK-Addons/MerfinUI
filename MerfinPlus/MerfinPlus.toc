@@ -7,7 +7,7 @@
 ## Notes: Inserts Merfin media into LibSharedMedia's storage.
 ## Notes-ruRU: Добавляет медиафайлы Merfin в библиотеку LibSharedMedia.
 ## SavedVariables: MerfinPlusSaved
-## OptionalDeps: Ace3, LibSharedMedia-3.0, AceGUI-3.0-SharedMediaWidgets
+## OptionalDeps: Ace3, LibSharedMedia-3.0, AceGUI-3.0-SharedMediaWidgets, !InnK-Libs
 ## Dependencies: WeakAuras
 ## X-Curse-Project-ID: 918326
 ## X-Wago-ID: bGoMEq60
