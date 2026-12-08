@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: MerfinPlus
 ## Author: Merfin
-## Version: 2.81
+## Version: 2.82
 ## X-Website: discord.gg/innk
 ## X-Flavor: Wrath
 ## Notes: Inserts Merfin media into LibSharedMedia's storage.

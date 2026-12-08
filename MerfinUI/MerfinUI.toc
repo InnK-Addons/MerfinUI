@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: |cff4beb2cMerfinUI|r Wrath of the Lichking
 ## Author: Merfin
-## Version: 7.78.22
+## Version: 7.78.23
 ## X-Website: discord.gg/innk
 ## Notes: Contains User Interface layouts from Merfin
 ## Notes-ruRU: Содержит макеты пользовательского интерфейса от Merfin
