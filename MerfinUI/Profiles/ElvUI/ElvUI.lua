@@ -291,6 +291,9 @@ db.general = function()
 	E.db.general.minimap.icons.mail.xOffset = 3
 	E.db.general.minimap.icons.mail.yOffset = -3
 
+	E.db.general.reminder.font = Private.GetProfileFont()
+	E.db.general.reminder.fontOutline = 'OUTLINE'
+
 	E.db.general.valuecolor.b = 0
 	E.db.general.valuecolor.g = 0.42352941176471
 	E.db.general.valuecolor.r = 1
@@ -337,22 +340,24 @@ db.general = function()
 		E.db.general.fontSize = 14
 		E.db.general.fonts.errortext.size = 14
 		E.db.general.lootRoll.nameFontSize = 14
-		E.db.general.minimap.size = 226
+		E.db.general.minimap.size = 230
 		E.db.general.minimap.locationFontSize = 14
 		E.db.general.minimap.timeFontSize = 14
 		E.db.general.guildBank.countFontSize = 14
 		E.db.general.guildBank.itemLevelFontSize = 14
 		E.db.general.queueStatus.fontSize = 14
+		E.db.general.reminder.fontSize = 14
 	elseif Private.GetProfileResolution() == 'FULL_HD' then
 		E.db.general.fontSize = 13
 		E.db.general.fonts.errortext.size = 13
 		E.db.general.lootRoll.nameFontSize = 13
-		E.db.general.minimap.size = 178
+		E.db.general.minimap.size = 199
 		E.db.general.minimap.locationFontSize = 13
 		E.db.general.minimap.timeFontSize = 13
 		E.db.general.guildBank.countFontSize = 13
 		E.db.general.guildBank.itemLevelFontSize = 13
 		E.db.general.queueStatus.fontSize = 13
+		E.db.general.reminder.fontSize = 13
 	end
 end
 
