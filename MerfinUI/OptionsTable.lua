@@ -260,22 +260,7 @@ function Private.OptionsTable()
 	unitFrames.unitFrames.args.new = ACH:Execute(L['Modern'], L['Enable the modern unit frames text style.'], 2, function()
 		setPlayerTextStyle(true)
 	end, nil, nil, nil, nil, nil, playerTextsMissing)
-	unitFrames.unitFrames.args.powerBar = ACH:Toggle(
-		L['Show Resource Bar'],
-		L['Show the player resource (power) bar.'],
-		3,
-		nil,
-		nil,
-		nil,
-		function()
-			return E.db.unitframe.units.player.power.enable
-		end,
-		function(_, value)
-			E.db.unitframe.units.player.power.enable = value
-			E:UpdateAll(true)
-		end
-	)
-	unitFrames.Portrait = ACH:Group(L['Portraits'], nil, 2, nil, function(info)
+	unitFrames.Portrait = ACH:Group(L['Portraits'], nil, 3, nil, function(info)
 		return E.private.MUI.general.profileSettings.Portrait[info[#info]]
 	end, function(info, value)
 		E.private.MUI.general.profileSettings.Portrait[info[#info]] = value
@@ -286,7 +271,7 @@ function Private.OptionsTable()
 		ACH:Toggle(L['Player Portrait'], L['Show the Player Portrait provided by ElvUI.'], 1)
 	unitFrames.Portrait.args.targetPortrait =
 		ACH:Toggle(L['Target Portrait'], L['Show the Target Portrait provided by ElvUI.'], 2)
-	unitFrames.Pets = ACH:Group(L['Pets'], nil, 3, nil, function(info)
+	unitFrames.Pets = ACH:Group(L['Pets'], nil, 4, nil, function(info)
 		return E.private.MUI.general.profileSettings.Pets[info[#info]]
 	end, function(info, value)
 		E.private.MUI.general.profileSettings.Pets[info[#info]] = value
@@ -297,7 +282,7 @@ function Private.OptionsTable()
 		ACH:Toggle(L['Party Pets'], L['Show the Party Pets provided by ElvUI.'], 1)
 	unitFrames.Pets.args.raidPets =
 		ACH:Toggle(L['Raid Pets'], L['Show the Raid Pets provided by ElvUI.'], 2)
-	unitFrames.CastBar = ACH:Group(L['Cast Bars'], nil, 4, nil, function(info)
+	unitFrames.CastBar = ACH:Group(L['Cast Bars'], nil, 5, nil, function(info)
 		return E.private.MUI.general.profileSettings.CastBar[info[#info]]
 	end, function(info, value)
 		E.private.MUI.general.profileSettings.CastBar[info[#info]] = value
@@ -312,6 +297,69 @@ function Private.OptionsTable()
 		ACH:Toggle(L['Target Castbar'], L['Show the Target Cast Bar provided by ElvUI.'], 3)
 	unitFrames.CastBar.args.focusCastBar =
 		ACH:Toggle(L['Focus Castbar'], L['Show the Focus Cast Bar provided by ElvUI.'], 4)
+	unitFrames.Resource = ACH:Group(L['Resources'], nil, 2)
+	unitFrames.Resource.inline = true
+	local resource = unitFrames.Resource.args
+	resource.player = ACH:Toggle(
+		L['Show Player Resource'],
+		L['Show the player resource (power) bar.'],
+		1,
+		nil,
+		nil,
+		nil,
+		function()
+			return E.db.unitframe.units.player.power.enable
+		end,
+		function(_, value)
+			E.db.unitframe.units.player.power.enable = value
+			E:UpdateAll(true)
+		end
+	)
+	resource.party = ACH:Toggle(
+		L['Show Party Resources'],
+		L['Show the party resource (power) bars.'],
+		2,
+		nil,
+		nil,
+		nil,
+		function()
+			return E.db.unitframe.units.party.power.enable
+		end,
+		function(_, value)
+			E.db.unitframe.units.party.power.enable = value
+			E:UpdateAll(true)
+		end
+	)
+	resource.raid = ACH:Toggle(
+		L['Show Raid Resources'],
+		L['Show the raid resource (power) bars.'],
+		3,
+		nil,
+		nil,
+		nil,
+		function()
+			return E.db.unitframe.units.raid.power.enable
+		end,
+		function(_, value)
+			E.db.unitframe.units.raid.power.enable = value
+			E:UpdateAll(true)
+		end
+	)
+	resource.raid40 = ACH:Toggle(
+		L['Show Raid 40 Resources'],
+		L['Show the raid 40 resource (power) bars.'],
+		4,
+		nil,
+		nil,
+		nil,
+		function()
+			return E.db.unitframe.units.raid40.power.enable
+		end,
+		function(_, value)
+			E.db.unitframe.units.raid40.power.enable = value
+			E:UpdateAll(true)
+		end
+	)
 
 	-- Profiles
 	Private.Options.args.profiles = ACH:Group(L['Profiles'], nil, 9)
