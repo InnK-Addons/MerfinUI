@@ -63,6 +63,7 @@ db.movers = function(layout)
 	E.db.movers.ElvUF_FocusCastbarMover = 'BOTTOM,ElvUF_Focus,BOTTOM,0,-21'
 	E.db.movers.MinimapMover = 'TOPRIGHT,UIParent,TOPRIGHT,-4,-4'
 	E.db.movers.MinimapButtonGrabberMover = 'TOPRIGHT,Minimap,BOTTOMRIGHT,0,0'
+	E.db.movers.QueueStatusMover = 'BOTTOMRIGHT,Minimap,BOTTOMRIGHT,0,0'
 	E.db.movers.ErrorFrameMover = 'TOP,ElvUIParent,TOP,0,-120'
 
 	if Private.GetProfileResolution() == 'QUAD_HD' then
@@ -287,9 +288,11 @@ db.general = function()
 	E.db.general.minimap.clusterBackdrop = false
 	E.db.general.minimap.locationFont = Private.GetProfileFont()
 	E.db.general.minimap.timeFont = Private.GetProfileFont()
-	E.db.general.minimap.icons.mail.position = 'TOPLEFT'
-	E.db.general.minimap.icons.mail.xOffset = 3
+	E.db.general.minimap.icons.mail.position = 'TOPRIGHT'
+	E.db.general.minimap.icons.mail.xOffset = -3
 	E.db.general.minimap.icons.mail.yOffset = -3
+	E.db.general.minimap.icons.battlefield.position = 'TOPLEFT'
+	E.db.general.minimap.icons.battlefield.scale = 1
 
 	E.db.general.reminder.font = Private.GetProfileFont()
 	E.db.general.reminder.fontOutline = 'OUTLINE'
@@ -310,6 +313,7 @@ db.general = function()
 	E.db.general.totems.size = 32
 
 	E.db.general.queueStatus.font = Private.GetProfileFont()
+	E.db.general.queueStatus.scale = 0.9
 	E.db.general.queueStatus.position = 'CENTER'
 	E.db.general.queueStatus.xOffset = 0
 	E.db.general.queueStatus.yOffset = 0
@@ -550,6 +554,7 @@ db.datatext = function()
 	E.db.datatexts.font = Private.GetProfileFont()
 	E.db.datatexts.panels.CustomPanel_Left[1] = 'System'
 	E.db.datatexts.panels.CustomPanel_Left[2] = 'Time'
+	E.db.datatexts.panels.CustomPanel_Left[3] = 'BattlePass'
 	E.db.datatexts.panels.CustomPanel_Left.battleground = false
 	E.db.datatexts.panels.CustomPanel_Left.enable = true
 	E.db.datatexts.panels.CustomPanel_Right[1] = 'Durability'

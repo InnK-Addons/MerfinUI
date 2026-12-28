@@ -176,7 +176,8 @@ function Private.ChangeTheme(theme)
 	for _, unit in ipairs(themeUnits) do
 		local name = units[unit].customTexts and units[unit].customTexts.UnitName
 		if name then
-			name.text_format = dark and '[namecolor][name:abbrev:short]' or '[name:abbrev:short]'
+			local abbrev = (unit == 'player' or unit == 'target') and 'long' or 'short'
+			name.text_format = dark and ('[namecolor][name:abbrev:' .. abbrev .. ']') or ('[name:abbrev:' .. abbrev .. ']')
 		end
 	end
 
